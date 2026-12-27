@@ -36,12 +36,12 @@ nav a{flex:none;padding:11px 14px;color:inherit;text-decoration:none;font-weight
 </style>
 <div id="inst" hidden style="background:var(--ink);color:var(--bg)"><div class="w row" style="padding-block:6px;align-items:center"><span style="flex:1">Keep this app on your phone</span><button id="instb" style="background:none;border-color:currentColor">Install</button><button id="instx" style="background:none;border-color:transparent">Not now</button></div></div>
 <header class="w top"><div><h1>Staff register</h1><p class="mut" id="sub">Staff attendance, breaks and reports</p></div>
-<div class="row" id="hr" hidden><label id="ml">Month<select id="month"></select></label><button id="out">Sign out</button></div></header>
+<div class="row" id="hr" hidden><label id="ml">Month<select id="month"></select></label><button id="mp">My PIN</button><button id="out">Sign out</button></div></header>
 <nav id="nav" aria-label="Views" hidden><div class="w" id="tabs"><a href="#day">Day</a><a href="#month-grid">Month</a><a href="#reports">Reports</a><a href="#staff">Staff</a><a href="#check">To check</a><a href="#setup">Setup</a></div></nav>
 <div id="msg" role="status" hidden><div class="w"></div></div>
 <main class="w">
 
-<section id="v-login" class="on"><form id="lf" style="max-width:380px;display:grid;gap:14px"><h2>Sign in</h2><label>Your name<input id="l-name" autocomplete="username" required maxlength="60"></label><label>PIN<input id="l-pin" type="password" inputmode="numeric" autocomplete="current-password" required maxlength="6" pattern="[0-9]{6}" title="Your 6-digit PIN"></label><p id="l-msg" role="alert"></p><button class="main">Sign in</button></form></section>
+<section id="v-login" class="on"><form id="lf" style="max-width:380px;display:grid;gap:14px"><h2>Sign in</h2><label>Your name<input id="l-name" autocomplete="username" required maxlength="60"></label><label>PIN<input id="l-pin" type="password" inputmode="numeric" autocomplete="current-password" required maxlength="6" pattern="[0-9]{6}" title="Your 6-digit PIN"></label><p id="l-msg" role="alert"></p><button class="main">Sign in</button><button type="button" id="rs">Create or reset owner PIN</button><p class="sm mut">Team members: ask the owner to set a new PIN.</p></form></section>
 <section id="v-wait"><p>Loading the records…</p></section>
 <section id="v-gate"><div id="grec"></div></section>
 <section id="v-none"><h2>No report loaded yet</h2><p style="margin-top:8px">Open Setup and choose the PagarBook Multi Punch Report for the month.</p></section>
@@ -137,6 +137,7 @@ dialog{border:0;padding:0;width:min(860px,100vw);max-width:100vw;max-height:100d
 .fxf{background:var(--con);padding:16px;margin-top:14px;display:grid;gap:12px}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
 @media(max-width:480px){.cal button{min-height:70px;font-size:12px;padding:3px}}
 </style>
+<dialog id="pw" aria-label="PIN" style="margin:auto;height:auto;width:min(440px,calc(100vw - 24px))"><form id="pwf" class="pf" style="display:grid;gap:14px;padding-bottom:20px"><h2 id="pwt"></h2><p id="pwh" style="white-space:pre-line"></p><label id="pwol"><span id="pwon"></span><input id="pw-old" inputmode="numeric" autocomplete="off" maxlength="8" required></label><label>New 6-digit PIN<input id="pw-a" type="password" inputmode="numeric" autocomplete="new-password" maxlength="6" pattern="[0-9]{6}" title="6 digits" required></label><label>New PIN again<input id="pw-b" type="password" inputmode="numeric" autocomplete="new-password" maxlength="6" required></label><p id="pwm" role="alert"></p><div class="row"><button class="main">Save PIN</button><button type="button" id="pwx">Cancel</button></div></form></dialog>
 <dialog id="pd" aria-label="Staff details"><div class="pf" id="pf"></div></dialog>
 
 <script>window.API = "https://script.google.com/macros/s/AKfycbwTRE6tdhlM6fiv6LpAMtK_0YzqCjkhBAW6DWiiqGHGC3hHzJBRDyMCtxDDaEmaIWJcWg/exec";</script>
@@ -480,9 +481,9 @@ document.addEventListener('click', async e => {
 });
 document.addEventListener('change', e => { const c = e.target.dataset.c; if (c) { e.target.checked ? S.sel.add(c) : S.sel.delete(c); bulk(); } if (e.target.id === 'srt') { S.sort = e.target.value; S.dir = S.sort === 'name' ? 1 : -1; drawStaff(); } });
 document.addEventListener('submit', async e => {
-  e.preventDefault(); if (!S.db || e.target.id === 'lf') return;
+  e.preventDefault(); if (!S.db || ['lf', 'pwf', 'tpf'].includes(e.target.id)) return;
   const b = e.target.querySelector('.main'); b.disabled = true;
-  if (e.target.id === 'tadd') { if (await put(async () => { S.users = await write_('member', ['', { name: $('t-n').value, role: $('t-r').value }]); }, 'Person added. Now make their PIN.')) { $('t-n').value = ''; drawTeam(); } }
+  if (e.target.id === 'tadd') { if (await put(async () => { S.users = await write_('member', ['', { name: $('t-n').value, role: $('t-r').value }]); }, 'Person added. Now set their PIN.')) { $('t-n').value = ''; drawTeam(); } }
   else if (e.target.id === 'fxf') {
     const x = S.people.find(p => p.id === S.open).days[S.openDay], st = $('f-s').value, i = $('f-i').value, o = $('f-o').value, raw = x.p, f = { month: S.month, id: S.open, day: S.openDay, status: st, note: $('f-n').value.trim(), at: Date.now() };
     if (i && i !== raw[0]?.t) f.in = i; if (o && o !== (raw.length > 1 ? raw.at(-1).t : null)) f.out = o;
@@ -551,18 +552,43 @@ $('lf').addEventListener('submit', async e => {
   b.disabled = false; b.textContent = 'Sign in';
 });
 
+// ---------- making and changing a PIN ----------
+const pinErr = x => ({ wrong: S.pw === 'reset' ? 'That code is not right. Check it in the sheet.' : 'The current PIN is not right.', weak: 'That PIN is too easy to guess. Choose another.', bad: 'Use 6 digits.', locked: 'Too many tries. Wait 15 minutes and try again.', expired: 'That code has expired. Close this and ask for a new one.', signin: 'Please sign in again.' })[x?.code] || 'Could not connect. Check your internet and try again.';
+function pinBox(kind) {
+  S.pw = kind; const n = kind === 'reset'; $('pwf').reset(); $('pwm').textContent = '';
+  $('pwt').textContent = n ? 'Create your PIN' : 'Change my PIN';
+  $('pwh').textContent = n ? '1. Open the Google Sheets app and the sheet "Staff register data".\n2. Open its first tab, "PIN code", and copy the 8-digit code.\n3. Come back here, enter the code and choose your PIN.' : 'Your other phones will need the new PIN.';
+  $('pwon').textContent = n ? 'Code from the sheet' : 'Current PIN'; $('pw-old').type = n ? 'text' : 'password'; $('pw').showModal();
+}
+$('rs').onclick = async () => { const b = $('rs'), m = $('l-msg'); b.disabled = true; b.textContent = 'Sending the code to your sheet…'; m.textContent = ''; S.pw = 'reset'; try { await call('startReset', []); pinBox('reset'); } catch (x) { m.textContent = pinErr(x); } b.disabled = false; b.textContent = 'Create or reset owner PIN'; };
+$('mp').onclick = () => pinBox('mine'); $('pwx').onclick = () => $('pw').close();
+$('pwf').addEventListener('submit', async e => {
+  e.preventDefault(); const b = e.target.querySelector('.main'), m = $('pwm'), a = $('pw-a').value; if (a !== $('pw-b').value) { m.textContent = 'The two new PINs do not match.'; return; }
+  b.disabled = true; m.textContent = 'Saving…';
+  try { const n = S.pw === 'reset', r = n ? await call('finishReset', [$('pw-old').value, a]) : await call('myPin', [tok, $('pw-old').value, a]); tok = r.token; mem('staff-token', tok); $('pwf').reset(); $('pw').close(); say(n ? 'Your PIN is ready. You are signed in.' : 'Your PIN is changed.'); drawView(); await sync(); }
+  catch (x) { m.textContent = pinErr(x); }
+  b.disabled = false;
+});
+
 // ---------- people who can use the app ----------
 const RN = { manager: 'Manager', viewer: 'View only', gate: 'Door' };
 function drawTeam() {
   if ($('tl').querySelector('[data-shown]')) return;
-  $('tl').innerHTML = Object.entries(S.users || {}).filter(([, t]) => t).map(([i, t]) => `<div class="row" style="border-top:1px solid var(--line);padding:10px 0;align-items:center"><span style="flex:1 1 140px"><b>${esc(t.name)}</b><br><span class="sm mut">${RN[t.role] || ''}${t.active === false ? ', access stopped' : ''}</span></span>${t.active === false ? '' : `<button data-pin="${esc(i)}">Make new PIN</button>`}<button data-act="${esc(i)}">${t.active === false ? 'Allow again' : 'Stop access'}</button></div>`).join('') || '<p class="mut">Only you so far.</p>';
+  $('tl').innerHTML = Object.entries(S.users || {}).filter(([, t]) => t).map(([i, t]) => `<div class="row" style="border-top:1px solid var(--line);padding:10px 0;align-items:center"><span style="flex:1 1 140px"><b>${esc(t.name)}</b><br><span class="sm mut">${RN[t.role] || ''}${t.active === false ? ', access stopped' : ''}</span></span>${t.active === false ? '' : `<button data-pin="${esc(i)}">Set PIN</button>`}<button data-act="${esc(i)}">${t.active === false ? 'Allow again' : 'Stop access'}</button></div>`).join('') || '<p class="mut">Only you so far.</p>';
 }
 $('tl').addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return; const D = b.dataset;
-  if (!D.sure) { D.sure = 1; b.textContent = D.pin ? 'Tap again: old PIN stops' : 'Tap again to confirm'; return; }
+  if (D.pin) {
+    $('tpf')?.remove(); const o = document.createElement('form'); o.id = 'tpf'; o.dataset.shown = 1; o.className = 'row'; o.style.cssText = 'flex:1 1 100%;background:var(--con);padding:12px 14px';
+    o.innerHTML = '<label style="flex:1 1 150px">New 6-digit PIN<input id="tp" inputmode="numeric" autocomplete="off" maxlength="6" pattern="[0-9]{6}" title="6 digits" required></label><button class="main">Save PIN</button><button type="button" id="tpr">Make one for me</button><button type="button" id="tpx">Cancel</button><p style="flex:1 1 100%" role="status">The old PIN will stop working.</p>';
+    b.closest('.row').append(o); const m = o.querySelector('p'), done = ev => { ev?.stopPropagation(); o.remove(); drawTeam(); };
+    const save = async p => { m.textContent = 'Saving…'; try { const v = await write_('pin', [D.pin, p]); o.innerHTML = '<p style="flex:1 1 100%">PIN saved: <b style="font-size:28px"></b><br>Send it only to this person. It is shown once.</p><button type="button" id="pdone">Done</button>'; o.querySelector('b').textContent = v; o.querySelector('button').onclick = done; } catch (x) { m.textContent = pinErr(x); } };
+    o.onsubmit = ev => { ev.preventDefault(); save($('tp').value); }; $('tpr').onclick = ev => { ev.stopPropagation(); save(''); }; $('tpx').onclick = done; $('tp').focus(); return;
+  }
+  if (!D.act) return;
+  if (!D.sure) { D.sure = 1; b.textContent = 'Tap again to confirm'; return; }
   b.disabled = true;
   if (D.act) { await put(async () => { S.users = await write_('member', [D.act, { active: S.users[D.act].active === false }]); }, 'Access changed.'); drawTeam(); }
-  if (D.pin) { let p; if (await put(async () => { p = await write_('pin', [D.pin]); })) { const o = document.createElement('p'); o.dataset.shown = 1; o.style.cssText = 'flex:1 1 100%;background:var(--y);color:var(--yi);padding:10px 14px'; o.innerHTML = 'New PIN: <b style="font-size:28px"></b><br>Send it only to this person. It is shown once.<br><button type="button" id="pdone" style="background:#fff;color:#111">Done</button>'; o.querySelector('b').textContent = p; b.parentElement.append(o); o.querySelector('button').onclick = ev => { ev.stopPropagation(); o.remove(); drawTeam(); }; b.remove(); } else drawTeam(); }
 });
 
 // ---------- files, installing, start ----------
