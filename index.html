@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Staff register</title>
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Staff register"><meta name="theme-color" content="#ffe600">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1a19);--ink:light-dark(#111,#f3f3ef);--mut:light-dark(#5c5c58,#adada6);--con:light-dark(#e9e9e5,#2c2c2a);--line:light-dark(#d8d8d4,#3d3d3a);--y:#ffe600;--yi:#111}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1,h2,h3{font-weight:600;line-height:1.1}h2{font-size:26px}h3{font-size:18px}
+.w{max-width:1272px;margin:auto;padding-inline:16px}.mut{color:var(--mut)}.sm{font-size:14px}
+button,input,select,textarea{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:0;min-height:44px;padding:8px 12px}
+button{cursor:pointer;font-weight:500}button:hover{border-color:var(--ink)}button.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}label{display:grid;gap:4px;font-size:14px;color:var(--mut)}label>*{color:var(--ink);font-size:16px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.scroll{overflow-x:auto}[hidden]{display:none!important}
+.k{display:inline-block;min-width:26px;padding:1px 5px;text-align:center;font-size:13px;font-weight:600;line-height:20px;border:1px solid transparent}
+.k.P{background:var(--con)}.k.late{background:var(--y);color:var(--yi)}.k.A{background:var(--ink);color:var(--bg)}.k.H{background:linear-gradient(135deg,var(--con) 50%,transparent 50%);border-color:var(--line)}.k.M{border:2px solid var(--ink);line-height:18px}.k.O,.k.X,.k.F{color:var(--mut)}.k.L,.k.U{border:1px dashed var(--ink)}.k.I{background:var(--con)}
+.fx{text-decoration:underline;text-underline-offset:3px}
+table{border-collapse:collapse;width:100%}th{font-weight:500;font-size:14px;color:var(--mut);text-align:start}td,th{padding:8px 10px 8px 0;border-bottom:1px solid var(--line);vertical-align:middle}td.n,th.n{text-align:end}
+.lk{all:unset;cursor:pointer;font-weight:600;overflow-wrap:anywhere}.lk:hover{text-decoration:underline}.lk:focus-visible{outline:3px solid var(--ink)}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;grid-template-columns:1fr auto;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:1px 0}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;padding-block:20px 12px}h1{font-size:32px}
+nav{border-block:1px solid var(--ink);position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5}nav .w{display:flex;overflow-x:auto;gap:4px}
+nav a{flex:none;padding:11px 14px;color:inherit;text-decoration:none;font-weight:500}nav a:first-child{margin-left:-14px}nav a[aria-current]{background:var(--ink);color:var(--bg)}
+#msg{background:var(--con);padding-block:10px}main{padding-block:24px 64px}section{display:none}section.on{display:block}
+</style>
+<div id="inst" hidden style="background:var(--ink);color:var(--bg)"><div class="w row" style="padding-block:6px;align-items:center"><span style="flex:1">Keep this app on your phone</span><button id="instb" style="background:none;border-color:currentColor">Install</button><button id="instx" style="background:none;border-color:transparent">Not now</button></div></div>
+<header class="w top"><div><h1>Staff register</h1><p class="mut" id="sub">Staff attendance, breaks and reports</p></div>
+<div class="row" id="hr" hidden><label id="ml">Month<select id="month"></select></label><button id="out">Sign out</button></div></header>
+<nav id="nav" aria-label="Views" hidden><div class="w" id="tabs"><a href="#day">Day</a><a href="#month-grid">Month</a><a href="#reports">Reports</a><a href="#staff">Staff</a><a href="#check">To check</a><a href="#setup">Setup</a></div></nav>
+<div id="msg" role="status" hidden><div class="w"></div></div>
+<main class="w">
+
+<section id="v-login" class="on"><form id="lf" style="max-width:380px;display:grid;gap:14px"><h2>Sign in</h2><label>Your name<input id="l-name" autocomplete="username" required maxlength="60"></label><label>PIN<input id="l-pin" type="password" inputmode="numeric" autocomplete="current-password" required maxlength="6" pattern="[0-9]{6}" title="Your 6-digit PIN"></label><p id="l-msg" role="alert"></p><button class="main">Sign in</button></form></section>
+<section id="v-wait"><p>Loading the records…</p></section>
+<section id="v-gate"><div id="grec"></div></section>
+<section id="v-none"><h2>No report loaded yet</h2><p style="margin-top:8px">Open Setup and choose the PagarBook Multi Punch Report for the month.</p></section>
+
+<section id="v-day">
+<style>
+.dh{display:grid;grid-template-columns:minmax(230px,3fr) 7fr;gap:16px 32px;align-items:stretch}
+.big{background:var(--y);color:var(--yi);padding:16px 18px;display:grid;align-content:space-between;gap:10px}.big b{font-size:clamp(72px,11vw,128px);line-height:.85;font-weight:500;letter-spacing:-.04em}
+.arr{background:var(--con);padding:14px 16px 8px;display:grid;grid-template-rows:auto 1fr auto}.bars{display:flex;align-items:end;gap:2px;height:170px;margin-top:22px}
+.bars i{flex:1;display:flex;flex-direction:column;justify-content:end;height:100%;position:relative;font-style:normal}.bars u{display:block;background:var(--ink)}.bars u.l{background:var(--y);box-shadow:inset 0 0 0 1px var(--ink)}
+.bars s{position:absolute;inset-inline:-10px;text-align:center;font-size:13px;text-decoration:none}.ax{display:flex;gap:2px;font-size:13px}.ax span{flex:1;white-space:nowrap;overflow:visible}
+.seg{display:flex;overflow-x:auto;gap:8px;margin:22px 0 12px}.seg button{flex:none}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.seg b{margin-left:6px}
+.dn{display:flex;gap:8px;align-items:center;margin-bottom:16px;flex-wrap:wrap}.dn h2{margin-right:auto}
+@media(max-width:600px){.dn h2{width:100%}.dn input{flex:1}}@media(max-width:700px){.dh{grid-template-columns:minmax(0,1fr)}.bars{height:120px}}
+</style>
+<div class="dn"><h2 id="dt"></h2><button id="prev" aria-label="Previous day">←</button><input type="date" id="dpick" aria-label="Date"><button id="next" aria-label="Next day">→</button></div>
+<div class="dh"><div class="big"><p id="bl"></p><b id="bn"></b><p id="bs"></p></div>
+<div class="arr"><h3 id="ah"></h3><div class="bars" id="bars"></div><div class="ax" id="ax"></div></div></div>
+<div class="seg" id="seg"></div>
+<div class="row" id="flt-day"></div>
+<div id="dlist" style="margin-top:12px"></div>
+</section>
+
+<section id="v-month-grid">
+<style>
+#grid table{width:max-content;min-width:100%}#grid td,#grid th{padding:3px 2px;text-align:center}#grid th.nm,#grid td.nm{text-align:start;position:sticky;left:0;background:var(--bg);width:200px;max-width:200px;padding-right:8px;z-index:1}
+#grid td.t,#grid th.t{padding-inline:7px;text-align:end}#grid th.tu{color:var(--ink);font-weight:700}#grid thead th{border-bottom:1px solid var(--ink)}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;margin:14px 0}@media(max-width:600px){#grid th.nm,#grid td.nm{width:128px;max-width:128px;font-size:14px}}
+</style>
+<div class="row" style="justify-content:space-between;margin-bottom:16px"><h2 id="mt"></h2><button id="xl" class="main" hidden>Download Excel</button></div>
+<div class="row" id="flt-month"></div>
+<div class="leg sm"><span><i class="k P" style="font-style:normal">P</i> Present</span><span><i class="k late" style="font-style:normal">P</i> Late</span><span><i class="k H" style="font-style:normal">½</i> Short day</span><span><i class="k M" style="font-style:normal">1</i> One punch only</span><span><i class="k A" style="font-style:normal">A</i> No punch</span><span><i class="k O" style="font-style:normal">–</i> Weekly off</span><span><i class="k L" style="font-style:normal">L</i> Paid leave</span><span><i class="k U" style="font-style:normal">U</i> Unpaid leave</span><span class="mut">Underlined means corrected here</span></div>
+<div class="scroll" id="grid"></div>
+<p class="sm mut" style="margin-top:12px;max-width:75ch">Counted days = present + one-punch days + half of short days + weekly offs + paid leave. Days with no punch are not counted until you mark them as an off or a leave.</p>
+</section>
+
+<section id="v-reports">
+<style>
+#rtbl td.n{white-space:nowrap}.kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;margin:18px 0}.kpi div{background:var(--con);padding:12px 16px;font-size:14px}.kpi b{display:block;font-size:clamp(28px,6vw,48px);font-weight:500;line-height:1.05}.kpi div:first-child{background:var(--y);color:var(--yi)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.rec{border:1px solid var(--ink);padding:16px;margin:18px 0}.rec li{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.rec ul{list-style:none;margin:12px 0 0;padding:0;max-height:440px;overflow:auto}.rec li div{flex:1 1 180px}.rec li.on{background:var(--y);color:var(--yi);padding-inline:10px}.rec li.on .mut{color:var(--yi)}.rec li.on button{background:#fff;color:#111}
+@media(max-width:600px){#rtbl tr{grid-template-columns:minmax(0,1fr)}#rtbl td.n{text-align:start}#rtbl tr{gap:0 14px;display:flex;flex-wrap:wrap}#rtbl td:first-child{flex:1 1 100%}#rtbl td[data-h]::before{content:attr(data-h) ": ";color:var(--mut)}}
+</style>
+<div class="row" style="justify-content:space-between"><h2 id="rt"></h2><button id="rxl" class="main" hidden>Download all three in Excel</button></div>
+<div class="tabs" id="rk"></div>
+<div class="row"><label>From<input type="date" id="r-from"></label><label>To<input type="date" id="r-to"></label><button data-rg="last">Latest day</button><button data-rg="7">Last 7 days</button><button data-rg="m">Whole month</button></div>
+<div id="rec"></div>
+<div class="row" id="flt-reports" style="margin-top:14px"></div>
+<div class="kpi" id="rkpi"></div>
+<p class="sm mut" id="rnote" style="max-width:80ch"></p>
+<div class="tabs"><button data-rb="p">By person</button><button data-rb="d">Day by day</button><button id="rcopy">Copy this report</button></div>
+<div id="rtbl"></div>
+</section>
+
+<section id="v-staff">
+<style>
+.bulk{background:var(--y);color:var(--yi);padding:12px 14px;margin:14px 0;position:sticky;bottom:0;z-index:3}.bulk label{color:var(--yi)}.bulk input,.bulk select,.bulk button{background:#fff;color:#111;border-color:#111}
+#stbl input[type=checkbox],.cb{min-height:0;width:22px;height:22px;accent-color:var(--ink)}
+#stbl th button{all:unset;cursor:pointer}#stbl th button[data-on]{color:var(--ink);font-weight:700}
+@media(max-width:600px){#stbl tr{grid-template-columns:34px 1fr}#stbl td{grid-column:2}#stbl td:first-child{grid-column:1;grid-row:1/9}#stbl tbody tr{display:flex;flex-wrap:wrap;gap:2px 12px}#stbl td:first-child{order:0;width:24px}#stbl td:nth-child(2){flex:1 1 calc(100% - 40px)}#stbl td.n{text-align:start;font-size:14px;padding:0}#stbl td.n::before{content:attr(data-h) ": ";color:var(--mut)}}
+</style>
+<h2 style="margin-bottom:16px">Staff totals for the month</h2>
+<div class="row" id="flt-staff"></div>
+<div id="stbl" style="margin-top:14px"></div>
+<div class="bulk row" id="bulk" hidden><b id="bc"></b><label>Team<input id="b-team" list="teams" placeholder="e.g. Kids floor"></label><label>Weekly off<select id="b-off"></select></label><button id="b-go">Save for selected</button><button id="b-no">Clear selection</button></div>
+<datalist id="teams"></datalist>
+</section>
+
+<section id="v-check">
+<style>.ck{border-top:3px solid var(--ink);padding-top:14px;margin-top:32px}.ck h3{display:flex;justify-content:space-between;gap:12px}.ck p{max-width:75ch}.ck ul{list-style:none;padding:0;margin:10px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:0 24px}.ck li{padding:9px 0;border-bottom:1px solid var(--line)}</style>
+<h2>To check</h2><p class="mut">Open a name to correct the day or add a note.</p><div id="clist"></div>
+</section>
+
+<section id="v-setup">
+<style>.su{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px}@media(max-width:800px){.su{grid-template-columns:minmax(0,1fr)}}.drop{border:2px dashed var(--ink);padding:22px;display:grid;gap:10px;margin:14px 0;background:var(--con)}.drop.on{background:var(--y);color:var(--yi)}#rules td{padding-right:10px}#rules input{width:100%}</style>
+<div class="su"><div>
+<h2>Update from PagarBook</h2><p style="margin-top:8px">In PagarBook, download the Multi Punch Report for the month and choose it here. The same month is replaced with the newer file. Corrections, breaks, teams and weekly offs stay.</p>
+<label class="drop" id="drop"><span>Choose the .xlsx file, or drop it here</span><input type="file" id="file" accept=".xlsx,.xls,.csv"></label>
+<div id="prevw"></div>
+<h3 style="margin-top:28px">Reports loaded</h3><div id="reps"></div>
+</div><div>
+<h2>Shift cut-offs</h2><p style="margin-top:8px">The report gives shift names but no timings. Set the times by your own rule. A shift with no time is not checked for late or early.</p>
+<form id="rules" style="margin-top:14px"></form>
+<div id="teamb" hidden style="margin-top:40px"><h2>Who can use this app</h2><p style="margin-top:8px">Manager can see and correct everything. View only can see reports but change nothing. Door can only record breaks and sees staff names, not attendance.</p><div id="tl" style="margin-top:10px"></div><form id="tadd" class="row" style="margin-top:14px"><label style="flex:1 1 150px">Name<input id="t-n" required maxlength="60"></label><label>Access<select id="t-r"><option value="manager">Manager</option><option value="viewer">View only</option><option value="gate">Door</option></select></label><button class="main">Add person</button></form></div>
+</div></div>
+</section>
+</main>
+
+<style>
+dialog{border:0;padding:0;width:min(860px,100vw);max-width:100vw;max-height:100dvh;height:100dvh;margin:0 0 0 auto;background:var(--bg);color:var(--ink)}dialog::backdrop{background:#0009}
+.pf{padding:18px clamp(16px,4vw,32px) 48px}.ph{display:flex;justify-content:space-between;gap:12px;align-items:start}.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;margin:18px 0}.nums div{background:var(--con);padding:10px 12px;font-size:14px}.nums b{display:block;font-size:28px;font-weight:500;line-height:1.1}.nums .y{background:var(--y);color:var(--yi)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;margin-top:8px}.cal span{font-size:13px;color:var(--mut)}.cal button{min-height:78px;padding:5px;text-align:start;display:grid;align-content:space-between;font-size:13px;line-height:1.25;border:1px solid var(--line)}.cal button b{display:flex;justify-content:space-between;gap:2px}.cal button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:-3px}.cal .k{min-width:20px;padding:0 3px}
+.fxf{background:var(--con);padding:16px;margin-top:14px;display:grid;gap:12px}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+@media(max-width:480px){.cal button{min-height:70px;font-size:12px;padding:3px}}
+</style>
+<dialog id="pd" aria-label="Staff details"><div class="pf" id="pf"></div></dialog>
+
+<script>window.API = "https://script.google.com/macros/s/AKfycbwTRE6tdhlM6fiv6LpAMtK_0YzqCjkhBAW6DWiiqGHGC3hHzJBRDyMCtxDDaEmaIWJcWg/exec";</script>
+<script src="logic.js"></script>
+<script>
+{
+const A = Att, $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const pad = d => String(d).padStart(2, '0');
+const WD = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const S = { db: null, dl: null, reports: {}, prof: {}, fixes: {}, rules: null, month: null, day: null, parts: {}, people: [], view: 'day',
+  seg: 'all', q: '', shift: '', series: '', team: '', sort: 'name', dir: 1, sel: new Set(), open: null, openDay: null, imp: null, brk: {}, rk: 'late', rb: 'p', from: null, to: null, rq: '', more: false };
+const rep = () => S.reports[S.month];
+const rules = () => ({ ...A.DEFAULT_RULES, ...S.rules, shifts: { ...A.DEFAULT_RULES.shifts, ...(S.rules?.shifts || {}) } });
+const mName = m => A.MON[+m.slice(5) - 1] + ' ' + m.slice(0, 4);
+const say = (t, stay) => { const m = $('msg'); m.hidden = !t; m.firstElementChild.textContent = t || ''; clearTimeout(say.t); if (t && !stay) say.t = setTimeout(() => m.hidden = true, 6000); };
+const MARK = { P: 'P', H: '½', M: '1', O: '–', L: 'L', U: 'U', A: 'A', I: 'P', X: '', F: '' };
+const WORD = { P: 'Present', H: 'Short day', M: 'One punch only', O: 'Weekly off', L: 'Paid leave', U: 'Unpaid leave', A: 'No punch', I: 'In today', X: 'Not employed', F: 'Upcoming' };
+const mark = x => `<i style="font-style:normal" class="k ${x.late && x.code !== 'H' ? 'late' : x.code}${x.fix ? ' fx' : ''}">${MARK[x.code]}</i>`;
+const h1 = n => n == null ? '–' : n.toFixed(1);
+const errText = e => e?.code === 'denied' ? 'Not saved. Your access is view only.' : e?.code === 'busy' ? 'Someone else is saving. Try again in a moment.' : e?.code === 'invalid_argument' ? 'Not saved. Something in this entry is not valid.' : e?.code === 'quota_exceeded' ? 'Not saved. The storage for this page is full.' : 'Not saved. Check the connection and try again.';
+async function put(fn, ok) { try { await fn(); if (ok) say(ok); return true; } catch (e) { say(errText(e), true); return false; } }
+const canEdit = () => S.role === 'owner' || S.role === 'manager';
+const seg = id => id.replace(/[^A-Za-z0-9_\-.~:@+]/g, '_');
+
+// ---------- compute ----------
+function compute() {
+  const r = rep(), rows = r && S.parts[r.month + '-' + r.rev];
+  if (!rows) { S.people = []; return; }
+  const R = rules(), by = {};
+  for (const f of Object.values(S.fixes)) if (f.month === r.month) (by[f.id] ??= {})[f.day] = f;
+  S.people = rows.map(x => A.person(x, r, R, S.prof[x.i], by[x.i])).sort((a, b) => a.name.localeCompare(b.name));
+  for (const p of S.people) for (const x of p.days) if (x) x.brk = A.breaks(x, S.brk[r.month + '-' + pad(x.d)]?.[p.id], x.d === r.live);
+  if (!S.day || S.day > r.days) S.day = r.through;
+  if (!S.from || S.from > r.days) S.from = 1; if (!S.to || S.to > r.days) S.to = r.through;
+}
+async function loadParts() {
+  const r = rep(); if (!r) return;
+  const key = r.month + '-' + r.rev; if (S.parts[key]) return;
+  try {
+    const got = await Promise.all(Array.from({ length: r.parts }, (_, i) => S.db.doc('punches/' + key + '-' + i).get()));
+    if (got.some(g => !g.exists)) throw 0;
+    S.parts[key] = got.flatMap(g => g.data().rows);
+  } catch (e) { say('The punches for ' + mName(r.month) + ' did not load. Pick the month again to retry.', true); }
+}
+async function refresh() { await loadParts(); compute(); draw(); }
+
+// ---------- filters ----------
+function filterBar(host) {
+  host.innerHTML = `<label style="flex:1 1 190px">Search<input type="search" data-f="q" id="${host.id}-q" placeholder="Name or staff ID"></label>
+  <label>Shift<select data-f="shift" id="${host.id}-s"></select></label><label>ID series<select data-f="series" id="${host.id}-i"><option value="">All</option><option>BMS</option><option>BMSB</option><option>BMSI</option></select></label><label>Team<select data-f="team" id="${host.id}-t"></select></label>`;
+  host.addEventListener('input', e => { const k = e.target.dataset.f; if (!k) return; S[k] = e.target.value; clearTimeout(filterBar.t); filterBar.t = setTimeout(drawView, k === 'q' ? 160 : 0); });
+}
+function syncFilters() {
+  const teams = [...new Set(Object.values(S.prof).map(p => p.team).filter(Boolean))].sort();
+  $('teams').innerHTML = teams.map(t => `<option value="${esc(t)}">`).join('');
+  document.querySelectorAll('[data-f]').forEach(e => {
+    const k = e.dataset.f;
+    if (k === 'shift' || k === 'team') { const o = '<option value="">All</option>' + (k === 'shift' ? rep()?.shifts || [] : [...teams, 'No team set']).map(x => `<option>${esc(x)}</option>`).join(''); if (e._o !== o) { e.innerHTML = o; e._o = o; } }
+    if (document.activeElement !== e) e.value = S[k];
+  });
+}
+const shown = () => { const q = S.q.trim().toLowerCase(); return S.people.filter(p => (!q || (p.name + ' ' + p.id).toLowerCase().includes(q)) && (!S.shift || p.shift === S.shift) && (!S.series || p.series === S.series) && (!S.team || (S.team === 'No team set' ? !p.prof.team : p.prof.team === S.team))); };
+
+// ---------- day ----------
+const SEGS = [['all', 'All', () => 1], ['in', 'Came in', x => 'PHMI'.includes(x.code)], ['late', 'Late', x => x.late], ['A', 'No punch', x => x.code === 'A'], ['O', 'Off or leave', x => 'OLU'.includes(x.code)], ['early', 'Left early or short day', x => x.early || x.code === 'H'], ['M', 'Punch missing', x => x.issue]];
+function drawDay() {
+  const r = rep(), d = S.day, all = shown().map(p => ({ p, x: p.days[d] })).filter(o => o.x.code !== 'X');
+  const w = A.dow(r.month, d), live = d === r.live, future = d > r.through;
+  $('dt').textContent = WD[w] + ', ' + d + ' ' + mName(r.month);
+  $('dpick').value = r.month + '-' + pad(d); $('dpick').min = r.month + '-01'; $('dpick').max = r.month + '-' + pad(r.days);
+  $('prev').disabled = d <= 1; $('next').disabled = d >= r.days;
+  const c = Object.fromEntries(SEGS.map(([k, , f]) => [k, all.filter(o => f(o.x)).length]));
+  $('bl').textContent = future ? 'Not in the report yet' : live ? 'Came in, as of ' + r.upto : 'Came in';
+  $('bn').textContent = future ? '–' : c.in;
+  $('bs').textContent = future ? 'Upload a newer report in Setup.' : `of ${all.length} staff. ${c.A} with no punch, ${c.O} on off or leave.`;
+  const ins = all.filter(o => 'PHMI'.includes(o.x.code) && o.x.in && A.min(o.x.in) < 1020).map(o => ({ m: A.min(o.x.in), l: o.x.late }));
+  const lo = 630, step = 10, n = 21, B = Array.from({ length: n }, () => [0, 0]);
+  ins.forEach(i => B[Math.max(0, Math.min(n - 1, Math.floor((i.m - lo) / step)))][i.l ? 1 : 0]++);
+  const mx = Math.max(1, ...B.map(b => b[0] + b[1])), pk = B.findIndex(b => b[0] + b[1] === mx);
+  $('ah').textContent = future ? 'No arrivals recorded' : `${c.late} came after their shift cut-off`;
+  $('bars').innerHTML = future ? '' : B.map((b, i) => { const t = b[0] + b[1], hh = t / mx * 100; return `<i title="${A.hm(lo + i * step)}: ${t} arrived, ${b[1]} late">${i === pk ? `<s style="bottom:calc(${hh}% + 2px)">${t}</s>` : ''}<u class="l" style="height:${b[1] / mx * 100}%"></u><u style="height:${b[0] / mx * 100}%"></u></i>`; }).join('');
+  $('ax').innerHTML = future ? '' : B.map((b, i) => `<span>${i === n - 1 ? '<span style="float:right">later</span>' : (i - 3) % 6 === 0 ? A.hm(lo + i * step) : ''}</span>`).join('');
+  $('seg').innerHTML = SEGS.map(([k, t]) => `<button data-s="${k}" aria-pressed="${S.seg === k}">${t}<b>${c[k]}</b></button>`).join('') + '<button id="copy">Copy this list</button>';
+  const f = SEGS.find(s => s[0] === S.seg)[2], list = all.filter(o => f(o.x));
+  drawDay.list = list;
+  $('dlist').innerHTML = !list.length ? '<p class="mut">Nobody here for this day and filter.</p>' : `<table class="stack"><thead><tr><th>Name</th><th>Status</th><th>In – out</th><th>Hours</th><th>Shift</th><th>Device</th></tr></thead><tbody>${list.map(({ p, x }) => `<tr><td><button class="lk" data-o="${esc(p.id)}" data-d="${d}">${esc(p.name)}</button> <span class="mut sm">${esc(p.id)}</span></td><td>${mark(x)} <span class="sm">${esc(detail(x))}</span></td><td>${x.in ? x.in + ' – ' + (x.out || '…') : ''}</td><td>${x.hrs != null ? h1(x.hrs) + ' h' : ''}</td><td class="sm mut">${esc(x.shift || p.shift)}</td><td class="sm mut">${x.p[0] ? esc(x.p[0].dev < 0 ? 'Not recorded' : r.devices[x.p[0].dev]) : ''}</td></tr>`).join('')}</tbody></table>`;
+}
+function detail(x) {
+  const a = [];
+  if (x.late) a.push(x.late + ' min after cut-off'); if (x.early) a.push('left ' + x.early + ' min early');
+  if (x.issue === 'order') a.push('punch times out of order');
+  if (x.brk?.pairs.length) a.push('break ' + dur(x.brk.total));
+  if (x.offWorked && x.code !== 'O') a.push('worked on weekly off');
+  if (!a.length || !'PI'.includes(x.code)) a.unshift(WORD[x.code]);
+  if (x.fix?.note) a.push(x.fix.note);
+  return a.join(', ');
+}
+
+// ---------- month ----------
+function drawMonth() {
+  const r = rep(), l = shown(), D = Array.from({ length: r.days }, (_, i) => i + 1);
+  $('mt').textContent = mName(r.month) + ', ' + l.length + ' staff';
+  const T = [['came', 'Came in'], ['late', 'Late'], ['A', 'No punch'], ['O', 'Off'], ['counted', 'Counted']];
+  $('grid').innerHTML = `<table><thead><tr><th class="nm">Name</th>${D.map(d => `<th class="${A.dow(r.month, d) === 2 ? 'tu' : ''}">${d}<br>${A.DOW[A.dow(r.month, d)][0]}</th>`).join('')}${T.map(t => `<th class="t">${t[1]}</th>`).join('')}</tr></thead><tbody>${l.map(p => `<tr><td class="nm"><button class="lk" data-o="${esc(p.id)}">${esc(p.name)}</button></td>${D.map(d => `<td title="${d}: ${esc(p.days[d].in || '')}${p.days[d].out ? '–' + p.days[d].out : ''} ${esc(detail(p.days[d]))}">${mark(p.days[d])}</td>`).join('')}${T.map(t => `<td class="t">${p.t[t[0]]}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+}
+
+// ---------- late, early and break reports ----------
+const dur = m => m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + m % 60 + ' min' : '');
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+const RK = { late: 'Late arrivals', early: 'Left early', brk: 'Breaks' };
+function entries(k, people) {
+  const r = rep(), out = [], lim = rules().brk;
+  for (const p of people) for (let d = S.from; d <= S.to; d++) {
+    const x = p.days[d];
+    if (k === 'late' && x.late) out.push({ p, d, x, m: x.late, a: x.lateAt, b: x.in });
+    if (k === 'early' && x.early) out.push({ p, d, x, m: x.early, a: x.earlyAt, b: x.out });
+    if (k === 'brk' && x.brk) out.push({ p, d, x, m: x.brk.total, full: x.brk.pairs.length > 0, over: Math.max(0, x.brk.total - lim),
+      b: x.brk.pairs.map(q => q[0] + ' – ' + q[1]).concat(x.brk.open ? [x.brk.open + ' – not back'] : []).join(', ') || 'Punch at ' + x.brk.mid.join(', ') });
+  }
+  return out.sort((a, b) => b.d - a.d || b.m - a.m);
+}
+function byPerson(E, k) {
+  const g = {}; for (const e of E) { if (k === 'brk' && !e.full) continue; const o = g[e.p.id] ??= { p: e.p, n: 0, m: 0, max: 0, over: 0, days: [] }; o.n++; o.m += e.m; o.max = Math.max(o.max, e.m); if (e.over) o.over++; o.days.push(e.d); }
+  return Object.values(g).sort((a, b) => b.n - a.n || b.m - a.m);
+}
+const span = () => { const r = rep(), m = mName(r.month); return S.from === S.to ? S.from + ' ' + m : S.from + ' to ' + S.to + ' ' + m; };
+function drawReports() {
+  const r = rep(), k = S.rk, B = k === 'brk', lim = rules().brk, E = entries(k, shown()), P = byPerson(E, k), F = B ? E.filter(e => e.full) : E, mins = F.reduce((a, e) => a + e.m, 0);
+  drawReports.d = { E, P };
+  $('rt').textContent = RK[k] + ', ' + span();
+  $('rk').innerHTML = Object.entries(RK).map(([q, t]) => `<button data-rk="${q}" aria-pressed="${q === k}">${t}</button>`).join('');
+  for (const [i, d] of [['r-from', S.from], ['r-to', S.to]]) { const e = $(i); e.min = r.month + '-01'; e.max = r.month + '-' + pad(r.days); if (document.activeElement !== e) e.value = r.month + '-' + pad(d); }
+  document.querySelectorAll('[data-rb]').forEach(b => b.setAttribute('aria-pressed', b.dataset.rb === S.rb));
+  const kp = (v, l) => `<div><b>${v}</b>${l}</div>`;
+  $('rkpi').innerHTML = B ? kp(F.length, 'complete break days') + kp(F.filter(e => e.over).length, 'over ' + lim + ' min') + kp(F.length ? dur(Math.round(mins / F.length)) : '–', 'average break') : kp(E.length, k === 'late' ? 'late arrivals' : 'early exits') + kp(P.length, 'staff') + kp(E.length ? dur(Math.round(mins / E.length)) : '–', k === 'late' ? 'average delay' : 'average time early');
+  $('rnote').textContent = B ? 'PagarBook keeps only the first and last punch for most days, so older breaks are not in the report. A day marked "Not complete" has a mid-day punch but no matching second time, so no length is worked out. Record breaks above, or open a name to enter one for a past day.' : k === 'late' ? 'Counted from the shift cut-off in Setup, not from the shift start. Short days are included when the person also came late.' : 'Counted up to the "early if out before" time in Setup. Short days are included. Today is left out until the day is finished.';
+  drawRec();
+  const L = S.rb === 'p' ? P : E, cap = S.more ? L.length : 300, row = L.slice(0, cap);
+  const nm = (p, d) => `<button class="lk" data-o="${esc(p.id)}" ${d ? `data-d="${d}"` : ''}>${esc(p.name)}</button> <span class="mut sm">${esc(p.id)}</span>`;
+  const td = (h, v, c = 'n') => `<td class="${c}" data-h="${h}">${v}</td>`, th = a => '<thead><tr>' + a.map((t, i) => `<th class="${i && t[0] !== '!' ? 'n' : ''}">${t.replace('!', '')}</th>`).join('') + '</tr></thead>';
+  let h;
+  if (S.rb === 'p') h = th(['Name', B ? 'Days' : k === 'late' ? 'Times late' : 'Times early', 'Total time', 'Average', 'Longest', ...(B ? ['Days over ' + lim + ' min'] : []), '!Dates']) + '<tbody>' + row.map(o => `<tr><td>${nm(o.p)}</td>${td(B ? 'Days' : 'Times', '<b>' + o.n + '</b>')}${td('Total', dur(o.m))}${td('Average', dur(Math.round(o.m / o.n)))}${td('Longest', dur(o.max))}${B ? td('Days over', o.over) : ''}${td('Dates', [...o.days].sort((a, b) => a - b).join(', '), 'sm mut')}</tr>`).join('');
+  else h = th(['Name', '!Date', '!Shift', ...(B ? ['!Out – back', 'Break', '!Source'] : [k === 'late' ? 'Cut-off' : 'Should stay till', k === 'late' ? 'Came at' : 'Left at', k === 'late' ? 'Late by' : 'Early by'])]) + '<tbody>' + row.map(e => `<tr><td>${nm(e.p, e.d)}</td>${td('Date', A.DOW[A.dow(r.month, e.d)] + ' ' + e.d, '')}${td('Shift', esc(e.x.shift || e.p.shift), 'sm mut')}${B ? td('Out – back', esc(e.b), '') + td('Break', e.full ? `<span class="k ${e.over ? 'late' : 'P'}">${dur(e.m)}</span>` : '–') + td('Source', e.x.brk.src, 'sm mut') : td(k === 'late' ? 'Cut-off' : 'Should stay till', esc(e.a)) + td(k === 'late' ? 'Came at' : 'Left at', esc(e.b)) + td(k === 'late' ? 'Late by' : 'Early by', '<b>' + dur(e.m) + '</b>')}</tr>`).join('');
+  $('rtbl').innerHTML = L.length ? `<table class="stack">${h}</tbody></table>${L.length > cap ? `<button id="rmore" style="margin-top:12px">Show all ${L.length}</button>` : ''}` : `<p class="mut">${B ? 'No complete break in these dates.' + (E.length ? ' Day by day lists ' + E.length + ' days with a mid-day punch.' : '') : 'Nothing in these dates.'}</p>`;
+}
+function drawRec() {
+  const gate = S.role === 'gate', box = $(gate ? 'grec' : 'rec'); if (!gate && (S.rk !== 'brk' || !canEdit())) { box.innerHTML = ''; return; }
+  if (!$('rq')) box.innerHTML = `<div class="rec"><h3>Record breaks today</h3><p class="sm mut">Tap Out when a person goes and Back when they return. The time is saved when you tap.</p><label style="margin-top:10px">Find staff<input type="search" id="rq" placeholder="Name or staff ID"></label><ul id="rl"></ul></div>`;
+  const t = gate ? S.date : today(), B = S.brk[t] || {}, q = S.rq.trim().toLowerCase(), r = rep(), live = !gate && t === r.month + '-' + pad(r.live || 99);
+  const st = p => { const l = B[p.id] || []; return l.length ? (l.at(-1)[1] ? 1 : 2) : 0; };
+  const L = (gate ? S.names : S.people).filter(p => !(p.prof?.left && p.prof.left < t) && (q ? (p.name + ' ' + p.id).toLowerCase().includes(q) : st(p) || (live ? p.days[r.live].in : 1))).sort((a, b) => (st(b) === 2) - (st(a) === 2) || a.name.localeCompare(b.name));
+  $('rl').innerHTML = L.map(p => { const l = B[p.id] || [], s = st(p); return `<li class="${s === 2 ? 'on' : ''}"><div><b>${esc(p.name)}</b> <span class="mut sm">${esc(p.id)}</span>${l.length ? `<br><span class="sm">${l.map(x => esc(x[0]) + ' – ' + (x[1] ? esc(x[1]) + ' (' + dur(Math.max(0, A.min(x[1]) - A.min(x[0]))) + ')' : 'on break')).join(', ')}</span>` : ''}</div>${l.length ? `<button data-bu="${esc(p.id)}">Undo</button>` : ''}<button data-bt="${esc(p.id)}">${s === 2 ? 'Back' : 'Out'}</button></li>`; }).join('') || '<li>No one matches.</li>';
+}
+async function saveBreak(date, id, list) {
+  return put(async () => gotBreaks(await write_('setBreak', [date, id, list])));
+}
+async function reportX() {
+  const r = rep(), ppl = shown(); $('rxl').disabled = true;
+  try {
+    await lib(); const wb = XLSX.utils.book_new(), dt = d => pad(d) + '-' + r.month.slice(5) + '-' + r.month.slice(0, 4), base = p => [p.id, p.name, p.prof.team || '', p.shift], H = ['Staff ID', 'Name', 'Team', 'Usual shift'];
+    const add = (n, rows) => { const s = XLSX.utils.aoa_to_sheet(rows); s['!cols'] = rows[0].map((_, i) => ({ wch: [10, 30, 16, 20][i] || 16 })); XLSX.utils.book_append_sheet(wb, s, n); };
+    for (const [k, n] of [['late', 'Late'], ['early', 'Left early'], ['brk', 'Breaks']]) {
+      const E = entries(k, ppl), B = k === 'brk';
+      add(n + ' by person', [[...H, 'Days', 'Total minutes', 'Average minutes', 'Longest minutes', ...(B ? ['Days over ' + rules().brk + ' min'] : []), 'Dates'], ...byPerson(E, k).map(o => [...base(o.p), o.n, o.m, Math.round(o.m / o.n), o.max, ...(B ? [o.over] : []), [...o.days].sort((a, b) => a - b).join(', ')])]);
+      add(n + ' day by day', [[...H, 'Date', 'Day', 'Shift that day', ...(B ? ['Out - back', 'Break minutes', 'Source'] : k === 'late' ? ['Cut-off', 'Came at', 'Late by (min)'] : ['Should stay till', 'Left at', 'Early by (min)'])], ...E.map(e => [...base(e.p), dt(e.d), A.DOW[A.dow(r.month, e.d)], e.x.shift || '', ...(B ? [e.b, e.full ? e.m : '', e.x.brk.src] : [e.a, e.b, e.m])])]);
+    }
+    await S.dl.save({ filename: 'Late early break report ' + span() + '.xlsx', data: new Blob([XLSX.write(wb, { bookType: 'xlsx', type: 'array', compression: true })]) });
+  } catch (e) { if (e?.code !== 'declined') say(e?.code ? 'The file could not be saved here. Try from a computer browser.' : e.message, true); }
+  $('rxl').disabled = false;
+}
+function range(f, t) { S.from = Math.min(f, t); S.to = Math.max(f, t); S.more = false; drawReports(); }
+for (const i of ['r-from', 'r-to']) $(i).onchange = () => { const a = $('r-from').value, b = $('r-to').value; if (a.slice(0, 7) === S.month && b.slice(0, 7) === S.month) range(+a.slice(8), +b.slice(8)); };
+$('rxl').onclick = reportX;
+document.addEventListener('input', e => { if (e.target.id === 'rq') { S.rq = e.target.value; drawRec(); } });
+document.addEventListener('click', async e => {
+  const b = e.target.closest('button'), D = b?.dataset; if (!b) return;
+  if (D.rk) { S.rk = D.rk; S.more = false; S.rb = D.rk === 'brk' ? 'd' : 'p'; drawReports(); }
+  else if (D.rb) { S.rb = D.rb; S.more = false; drawReports(); }
+  else if (D.rg) { const t = rep().through; range(D.rg === 'last' ? t : D.rg === '7' ? Math.max(1, t - 6) : 1, t); }
+  else if (b.id === 'rmore') { S.more = true; drawReports(); }
+  else if (b.id === 'rcopy') {
+    const { E, P } = drawReports.d, k = S.rk, t = $('rt').textContent + '\n' + (S.rb === 'p' ? P.map((o, i) => `${i + 1}. ${o.p.name} (${o.p.id}): ${o.n} ${o.n === 1 ? 'day' : 'days'}, ${dur(o.m)}`) : E.map((o, i) => `${i + 1}. ${o.d} ${A.MON[+S.month.slice(5) - 1]}, ${o.p.name} (${o.p.id}): ${o.b}${k === 'brk' && !o.full ? '' : ', ' + dur(o.m)}`)).join('\n');
+    try { await navigator.clipboard.writeText(t); say('Report copied. Paste it in WhatsApp or anywhere else.'); } catch { say('Copying is blocked in this browser.'); }
+  }
+  else if (D.bt || D.bu) {
+    const was = b.textContent; b.disabled = true; b.textContent = 'Saving…';
+    if (!await put(async () => gotBreaks(await write_('tap', [D.bt || D.bu, D.bu ? 'undo' : was === 'Back' ? 'back' : 'out'])))) { b.disabled = false; b.textContent = was; }
+  }
+});
+
+// ---------- staff ----------
+const COL = [['name', 'Name'], ['came', 'Came in'], ['late', 'Late'], ['early', 'Left early'], ['H', 'Short days'], ['A', 'No punch'], ['avg', 'Hours a day'], ['counted', 'Counted days']];
+const offText = p => p.off == null ? 'Off not fixed' : 'Off ' + A.DOW[p.off] + (p.offAuto ? ' (from pattern)' : '');
+function drawStaff() {
+  const v = p => S.sort === 'name' ? p.name.toLowerCase() : p.t[S.sort] ?? -1;
+  const l = shown().sort((a, b) => (v(a) > v(b) ? 1 : v(a) < v(b) ? -1 : 0) * S.dir || a.name.localeCompare(b.name));
+  $('stbl').innerHTML = `<div class="row" style="margin-bottom:8px">${canEdit() ? `<button id="selall">Select all ${l.length}</button>` : ''}<label>Sort by<select id="srt">${COL.map(c => `<option value="${c[0]}" ${S.sort === c[0] ? 'selected' : ''}>${c[1]}</option>`).join('')}</select></label></div><table class="stack"><thead><tr><th></th>${COL.map(c => `<th class="${c[0] === 'name' ? '' : 'n'}"><button data-sort="${c[0]}" ${S.sort === c[0] ? 'data-on' : ''}>${c[1]}${S.sort === c[0] ? (S.dir > 0 ? ' ↑' : ' ↓') : ''}</button></th>`).join('')}</tr></thead><tbody>${l.map(p => `<tr><td>${canEdit() ? `<input type="checkbox" data-c="${esc(p.id)}" aria-label="Select ${esc(p.name)}" ${S.sel.has(p.id) ? 'checked' : ''}>` : ''}</td><td><button class="lk" data-o="${esc(p.id)}">${esc(p.name)}</button><br><span class="sm mut">${esc([p.id, p.prof.team, p.shift, offText(p)].filter(Boolean).join(' · '))}</span></td>${COL.slice(1).map(c => `<td class="n" data-h="${c[1]}">${c[0] === 'avg' ? h1(p.t.avg) : p.t[c[0]]}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  drawStaff.list = l; bulk();
+}
+function bulk() { $('bulk').hidden = !S.sel.size || !canEdit(); $('bc').textContent = S.sel.size + ' selected'; }
+const offOpts = (cur, first) => `<option value="">${first}</option>` + WD.map((w, i) => `<option value="${i}" ${String(cur) === String(i) ? 'selected' : ''}>${w}</option>`).join('') + `<option value="-1" ${String(cur) === '-1' ? 'selected' : ''}>No fixed day</option>`;
+
+// ---------- to check ----------
+function drawCheck() {
+  const r = rep(), P = S.people, end = r.live ? r.through - 1 : r.through, it = (p, t, d) => `<li><button class="lk" data-o="${esc(p.id)}" ${d ? `data-d="${d}"` : ''}>${esc(p.name)}</button> <span class="mut sm">${esc(p.id)}</span><br><span class="sm">${esc(t)}</span></li>`;
+  const gone = P.filter(p => { if (p.prof.left) return false; let n = 0; for (let d = r.through; d > p.last; d--) if (p.days[d].code === 'A') n++; return n >= 3; });
+  const fresh = P.filter(p => !p.prof.joined && p.first >= 6);
+  const off = P.map(p => { const c = rules().shifts[p.shift]; const i = p.days.filter(x => x?.in && x.shift === p.shift && A.min(x.in) < 1020).map(x => A.min(x.in)); return { p, m: A.median(i), n: i.length, c }; }).filter(o => o.c?.late && o.n >= 5 && o.m >= A.min(o.c.late) + 25);
+  const abs = P.filter(p => p.off == null && p.t.A >= 5 && !gone.includes(p) && !fresh.includes(p)).sort((a, b) => b.t.A - a.t.A);
+  const G = [
+    ['Punch missing or out of order', 'The day has one punch only, or the in time is after the out time.', P.flatMap(p => p.days.filter(x => x?.issue).map(x => it(p, `${x.d} ${mName(r.month)}: ` + (x.issue === 'one' ? `only punch at ${x.in}` : `in ${x.in}, out ${x.out}`), x.d)))],
+    ['No punch for 3 working days or more', 'Set a leaving date if the person has left, or mark the days as leave.', gone.map(p => it(p, `Last punch ${p.last} ${mName(r.month)}`))],
+    ['First punch came late in the month', 'New joiner or back from leave. Set the joining date so earlier days are not shown as no punch.', fresh.map(p => it(p, `First punch ${p.first} ${mName(r.month)}`))],
+    ['Shift tag does not match arrival', 'Their usual arrival is at least 25 minutes past the cut-off for the shift tagged in PagarBook. Correct the shift there if the tag is wrong.', off.map(o => it(o.p, `${o.p.shift}, usually in at ${A.hm(o.m)}`))],
+    ['5 or more days with no punch and no clear weekly off', 'Some of these days are likely weekly offs. Set the off day, or mark the days one by one.', abs.map(p => it(p, `${p.t.A} days with no punch up to ${r.through} ${A.MON[+r.month.slice(5) - 1]}`))],
+  ];
+  $('clist').innerHTML = G.map(g => `<div class="ck"><h3><span>${g[0]}</span><span>${g[2].length}</span></h3><p class="sm mut">${g[1]}</p>${g[2].length ? `<ul>${g[2].join('')}</ul>` : '<p style="margin-top:10px">Nothing here.</p>'}</div>`).join('');
+}
+
+// ---------- setup ----------
+function drawSetup() {
+  const R = rules(), names = [...new Set([...(rep()?.shifts || []), ...(S.rules ? Object.keys(S.rules.shifts || {}) : [])])];
+  $('reps').innerHTML = Object.keys(S.reports).length ? `<table><tbody>${Object.values(S.reports).sort((a, b) => a.month < b.month ? 1 : -1).map(r => `<tr><td><b>${mName(r.month)}</b><br><span class="sm mut">${r.staff} staff, ${r.punches} punches, up to ${r.through} ${A.MON[+r.month.slice(5) - 1]} ${esc(r.upto)}</span></td><td class="n"><button data-rm="${r.month}">Remove</button></td></tr>`).join('')}</tbody></table>` : '<p class="mut">None yet.</p>';
+  $('teamb').hidden = S.role !== 'owner'; if (S.role === 'owner') drawTeam();
+  if ($('rules').contains(document.activeElement)) return;
+  drawSetup.names = names;
+  $('rules').innerHTML = `<table><thead><tr><th>Shift</th><th>Late after</th><th>Early if out before</th></tr></thead><tbody>${names.map((n, i) => `<tr><td>${esc(n)}</td><td><input type="time" id="r-l${i}" aria-label="${esc(n)} late after" value="${esc(R.shifts[n]?.late || '')}"></td><td><input type="time" id="r-e${i}" aria-label="${esc(n)} early before" value="${esc(R.shifts[n]?.early || '')}"></td></tr>`).join('')}</tbody></table><div class="row" style="margin-top:16px"><label>Short day if under (hours)<input type="number" id="r-half" min="1" max="12" step="0.5" value="${R.half}"></label><label>Break allowed (minutes)<input type="number" id="r-brk" min="0" max="240" step="5" value="${R.brk}"></label><button class="main">Save cut-offs</button></div>`;
+}
+const lib = () => lib.p ??= new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'; s.onload = ok; s.onerror = () => { lib.p = null; no(new Error('The Excel reader did not load. Check the connection and try again.')); }; document.head.append(s); });
+async function pick(file) {
+  if (!file) return; const box = $('prevw'); box.innerHTML = '<p>Reading the file…</p>';
+  try {
+    await lib(); const wb = XLSX.read(await file.arrayBuffer());
+    const x = A.parseReport(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: false, defval: '' }), file.name);
+    S.imp = { x, file: file.name }; previewImport();
+  } catch (e) { S.imp = null; box.innerHTML = `<p><b>${esc(e.message || 'This file could not be read.')}</b></p>`; }
+}
+function previewImport() {
+  const { x } = S.imp, y = x.year || new Date().getFullYear(), m = y + '-' + pad(x.mon + 1), old = S.reports[m];
+  $('prevw').innerHTML = `<h3>${A.MON[x.mon]} ${y}</h3><p>${x.staff.length} staff, ${x.punches} punches, up to ${x.through} ${A.MON[x.mon]} ${x.upto}.${x.odd ? ` ${x.odd} cells were not times and are left out.` : ''} ${old ? `This replaces the report that goes up to ${old.through} ${A.MON[x.mon]} ${esc(old.upto)}.` : ''}</p>${old && x.through < old.through ? '<p><b>This file is older than the one already loaded.</b></p>' : ''}<div class="row" style="margin-top:10px">${x.year ? '' : `<label>Year<input id="iy" type="number" value="${y}"></label>`}<button class="main" id="isave">Save this report</button><button id="ino">Cancel</button></div>`;
+}
+async function saveImport() {
+  const { x, file } = S.imp, y = x.year || +$('iy').value, month = y + '-' + pad(x.mon + 1), rev = Date.now().toString(36), N = 60, parts = Math.ceil(x.staff.length / N), old = S.reports[month];
+  if (!(y > 2000)) return; $('isave').disabled = true;
+  const ok = await put(async () => {
+    if (old) {
+      const key = month + '-' + old.rev; let o = S.parts[key];
+      if (!o) o = (await Promise.all(Array.from({ length: old.parts }, (_, i) => S.db.doc('punches/' + key + '-' + i).get()))).flatMap(g => g.exists ? g.data().rows : []);
+      A.keepMid(x.staff, o, old.live);
+    }
+    for (let i = 0; i < parts; i++) await S.db.save([{ k: `punches/${month}-${rev}-${i}`, v: { month, rev, rows: x.staff.slice(i * N, i * N + N) } }]);
+    await S.db.doc('reports/' + month).set({ month, days: A.daysIn(month), through: x.through, live: x.live, upto: x.upto, shifts: x.shifts, devices: x.devices, staff: x.staff.length, punches: x.punches, rev, parts, file, at: Date.now() });
+  }, 'Report saved for ' + mName(month) + '.');
+  if (!ok) { $('isave').disabled = false; return; }
+  S.imp = null; $('prevw').innerHTML = ''; $('file').value = ''; S.month = month; S.day = S.from = S.to = null;
+  if (old) S.db.save(Array.from({ length: old.parts }, (_, i) => ({ k: `punches/${month}-${old.rev}-${i}`, v: null }))).catch(() => {});
+}
+
+// ---------- one person ----------
+function openP(id, d) { S.open = id; S.openDay = d || null; drawP(); if (!$('pd').open) $('pd').showModal(); if (d) $('fxf')?.scrollIntoView({ block: 'nearest' }); }
+function drawP() {
+  const p = S.people.find(q => q.id === S.open), r = rep(); if (!p) { $('pd').close(); return; }
+  const w0 = (A.dow(r.month, 1) + 6) % 7, x = S.openDay && p.days[S.openDay], pr = p.prof, t = p.t, h = $('pd').scrollTop, bk = x ? S.brk[r.month + '-' + pad(x.d)]?.[p.id]?.[0] || x.brk?.pairs[0] || [] : [];
+  const n = (v, l, y) => `<div class="${y ? 'y' : ''}"><b>${v}</b>${l}</div>`;
+  $('pf').innerHTML = `<div class="ph"><div><h2>${esc(p.name)}</h2><p class="mut">${esc([p.id, p.type.toLowerCase(), pr.team, p.shift, offText(p)].filter(Boolean).join(' · '))}</p></div><button id="pc">Close</button></div>
+  <div class="nums">${n(t.came, 'days came in')}${n(t.late, 'late', t.late)}${n(t.early, 'left early')}${n(t.H, 'short days')}${n(t.A, 'no punch')}${n(t.O, 'weekly offs')}${n(t.offWorked, 'offs worked')}${n(h1(t.avg), 'hours a day')}${n(t.counted, 'counted days')}</div>
+  <h3>${mName(r.month)}</h3><div class="cal">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(q => `<span>${q}</span>`).join('')}${w0 ? `<span style="grid-column:span ${w0}"></span>` : ''}${p.days.filter(Boolean).map(q => `<button data-day="${q.d}" aria-pressed="${q.d === S.openDay}" aria-label="${q.d}, ${esc(detail(q))}"><b><span style="color:inherit">${q.d}</span>${MARK[q.code] ? mark(q) : ''}</b><div>${q.in || ''}${q.in ? '<br>' : ''}${q.out || ''}</div></button>`).join('')}</div>
+  ${x ? `<form class="fxf" id="fxf"><h3>${WD[A.dow(r.month, x.d)]}, ${x.d} ${mName(r.month)}</h3><p class="sm">${esc(detail(x))}. ${x.p.length ? 'PagarBook punches: ' + x.p.map(q => q.t + (q.kept ? ' (from an earlier report)' : q.dev >= 0 ? ' (' + esc(r.devices[q.dev]) + ')' : ' (device not recorded)')).join(', ') : 'No punch in PagarBook.'}</p>
+  <div class="two"><label>Mark as<select id="f-s">${[['keep', 'As punched, checked'], ['P', 'Present'], ['H', 'Half day'], ['O', 'Weekly off'], ['L', 'Paid leave'], ['U', 'Unpaid leave'], ['A', 'Absent']].map(o => `<option value="${o[0]}" ${x.fix?.status === o[0] ? 'selected' : ''}>${o[1]}</option>`).join('')}</select></label><label>In time<input type="time" id="f-i" value="${esc(x.in || '')}"></label><label>Out time<input type="time" id="f-o" value="${esc(x.out || '')}"></label><label>Break out<input type="time" id="f-bo" value="${esc(bk[0] || '')}"></label><label>Break back<input type="time" id="f-bi" value="${esc(bk[1] || '')}"></label></div><label>Note<input id="f-n" value="${esc(x.fix?.note || '')}" placeholder="Reason, or who approved it"></label>
+  <div class="row"><button class="main">Save this day</button>${x.fix ? '<button type="button" id="f-x">Remove correction</button>' : ''}</div></form>` : `<p class="sm mut" style="margin-top:8px">${canEdit() ? 'Choose a day to correct it.' : 'Choose a day to see its punches.'}</p>`}
+  <form id="ppf" style="margin-top:28px;display:grid;gap:12px"><h3>Staff details</h3><div class="two"><label>Team or floor<input id="p-t" list="teams" value="${esc(pr.team || '')}"></label><label>Weekly off<select id="p-o">${offOpts(pr.off, 'Work out from pattern')}</select></label><label>Joined on<input type="date" id="p-j" value="${esc(pr.joined || '')}"></label><label>Left on<input type="date" id="p-l" value="${esc(pr.left || '')}"></label><label>Mobile<input type="tel" id="p-m" value="${esc(pr.mobile || '')}"></label></div><label>Notes<textarea id="p-n" rows="3">${esc(pr.note || '')}</textarea></label><div><button class="main">Save details</button></div></form>`;
+  if (!canEdit()) { $('ppf').remove(); $('fxf')?.querySelectorAll('.two,.row,label').forEach(e => e.remove()); }
+  $('pd').scrollTop = h;
+}
+const saveProf = (ids, o) => S.db.save([].concat(ids).map(id => ({ k: 'staff/' + seg(id), v: { ...(S.prof[id] || {}), ...o, id, at: Date.now() } })));
+
+// ---------- export ----------
+async function exportX() {
+  const r = rep(), l = shown(), D = Array.from({ length: r.days }, (_, i) => i + 1); $('xl').disabled = true;
+  try {
+    await lib(); const wb = XLSX.utils.book_new(), base = p => [p.id, p.name, p.prof.team || '', p.shift];
+    const add = (n, rows, w) => { const s = XLSX.utils.aoa_to_sheet(rows); s['!cols'] = w.map(x => ({ wch: x })); XLSX.utils.book_append_sheet(wb, s, n); };
+    add('Summary', [['Staff ID', 'Name', 'Team', 'Shift', 'Weekly off', 'Came in', 'Late days', 'Left early', 'Short days', 'One punch', 'No punch', 'Weekly offs', 'Offs worked', 'Paid leave', 'Unpaid leave', 'Total hours', 'Hours a day', 'Counted days'], ...l.map(p => [...base(p), p.off == null ? '' : A.DOW[p.off] + (p.offAuto ? ' (pattern)' : ''), p.t.came, p.t.late, p.t.early, p.t.H, p.t.M, p.t.A, p.t.O, p.t.offWorked, p.t.L, p.t.U, +p.t.hrs.toFixed(2), p.t.avg == null ? '' : +p.t.avg.toFixed(2), p.t.counted])], [10, 30, 16, 20, 14, ...Array(13).fill(11)]);
+    add('Register', [['Staff ID', 'Name', 'Team', 'Shift', ...D], ...l.map(p => [...base(p), ...D.map(d => p.days[d].late ? 'P (late)' : { H: 'Half', M: '1 punch', O: 'Off' }[p.days[d].code] || MARK[p.days[d].code])])], [10, 30, 16, 20, ...D.map(() => 8)]);
+    add('In and out', [['Staff ID', 'Name', 'Team', 'Shift', 'Date', 'Status', 'In', 'Out', 'Hours', 'Late by (min)', 'Note'], ...l.flatMap(p => D.filter(d => !'XF'.includes(p.days[d].code)).map(d => { const x = p.days[d]; return [...base(p), pad(d) + '-' + r.month.slice(5) + '-' + r.month.slice(0, 4), WORD[x.code], x.in || '', x.out || '', x.hrs == null ? '' : +x.hrs.toFixed(2), x.late || '', x.fix?.note || '']; }))], [10, 30, 16, 20, 12, 16, 8, 8, 8, 13, 24]);
+    await S.dl.save({ filename: 'Staff register ' + mName(r.month) + '.xlsx', data: new Blob([XLSX.write(wb, { bookType: 'xlsx', type: 'array', compression: true })]) });
+  } catch (e) { if (e?.code !== 'declined') say(e?.code ? 'The file could not be saved here. Try from a computer browser.' : e.message, true); }
+  $('xl').disabled = false;
+}
+
+// ---------- draw and events ----------
+function drawView() {
+  const ready = S.people.length, v = !tok ? 'login' : S.role === 'gate' ? 'gate' : !S.booted ? 'wait' : S.view === 'setup' && canEdit() ? 'setup' : ready ? (S.view === 'setup' ? 'day' : S.view) : rep() ? 'wait' : 'none';
+  $('hr').hidden = !tok; $('ml').hidden = S.role === 'gate'; $('nav').hidden = !tok || !S.booted || S.role === 'gate'; document.querySelector('#tabs a[href="#setup"]').hidden = !canEdit();
+  document.querySelectorAll('main section').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
+  document.querySelectorAll('#tabs a').forEach(a => a.hash === '#' + S.view ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  ({ day: drawDay, 'month-grid': drawMonth, reports: drawReports, staff: drawStaff, check: drawCheck, setup: drawSetup, gate: drawRec })[v]?.();
+}
+function draw() {
+  const r = rep(), ms = Object.keys(S.reports).sort().reverse();
+  $('month').innerHTML = ms.map(m => `<option value="${m}" ${m === S.month ? 'selected' : ''}>${mName(m)}</option>`).join('');
+  if (S.booted && tok) $('sub').textContent = S.role === 'gate' ? 'Signed in as ' + S.me : r ? `PagarBook report up to ${r.through} ${mName(r.month)}, ${r.upto}` : 'No report loaded';
+  syncFilters(); drawView();
+}
+function route() { const v = location.hash.slice(1); S.view = ['day', 'month-grid', 'reports', 'staff', 'check', 'setup'].includes(v) ? v : 'day'; drawView(); }
+addEventListener('hashchange', route);
+['flt-day', 'flt-month', 'flt-reports', 'flt-staff'].forEach(i => filterBar($(i)));
+$('b-off').innerHTML = offOpts(null, 'Leave as it is');
+$('month').onchange = e => { S.month = e.target.value; S.day = S.from = S.to = null; S.sel.clear(); refresh(); };
+$('prev').onclick = () => { S.day--; drawDay(); }; $('next').onclick = () => { S.day++; drawDay(); };
+$('dpick').onchange = e => { if (e.target.value.slice(0, 7) === S.month) { S.day = +e.target.value.slice(8); drawDay(); } };
+$('xl').onclick = exportX;
+document.addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return; const D = b.dataset;
+  if (D.o) openP(D.o, +D.d || null);
+  else if (D.s) { S.seg = D.s; drawDay(); }
+  else if (D.sort) { S.dir = S.sort === D.sort ? -S.dir : D.sort === 'name' ? 1 : -1; S.sort = D.sort; drawStaff(); }
+  else if (D.day) { S.openDay = +D.day; drawP(); $('fxf').scrollIntoView({ block: 'nearest' }); }
+  else if (b.id === 'pc') $('pd').close();
+  else if (b.id === 'selall') { const l = drawStaff.list, all = l.every(p => S.sel.has(p.id)); l.forEach(p => all ? S.sel.delete(p.id) : S.sel.add(p.id)); drawStaff(); }
+  else if (b.id === 'b-no') { S.sel.clear(); drawStaff(); }
+  else if (b.id === 'b-go') {
+    const o = {}; if ($('b-team').value.trim()) o.team = $('b-team').value.trim(); if ($('b-off').value !== '') o.off = +$('b-off').value;
+    if (!Object.keys(o).length) return say('Enter a team or choose a weekly off first.');
+    b.disabled = true; const ids = [...S.sel]; say('Saving…', true);
+    const ok = await put(async () => { await saveProf(ids, o); S.sel.clear(); }, 'Saved for ' + ids.length + ' staff.');
+    b.disabled = false; if (ok) { $('b-team').value = ''; $('b-off').value = ''; } drawStaff();
+  }
+  else if (b.id === 'copy') {
+    const r = rep(), t = `${$('dt').textContent}\n${SEGS.find(s => s[0] === S.seg)[1]}: ${drawDay.list.length}\n` + drawDay.list.map(({ p, x }, i) => `${i + 1}. ${p.name} (${p.id})${x.in ? ' ' + x.in + (x.out ? '–' + x.out : '') : ''}`).join('\n');
+    try { await navigator.clipboard.writeText(t); say('List copied. Paste it in WhatsApp or anywhere else.'); } catch { say('Copying is blocked in this browser.'); }
+  }
+  else if (b.id === 'f-x') { const id = `${S.month}_${seg(S.open)}_${S.openDay}`; if (await put(() => S.db.doc('fixes/' + id).delete(), 'Correction removed.')) drawP(); }
+  else if (b.id === 'isave') saveImport();
+  else if (b.id === 'ino') { S.imp = null; $('prevw').innerHTML = ''; $('file').value = ''; }
+  else if (D.rm) {
+    if (!D.sure) { D.sure = 1; b.textContent = 'Remove ' + mName(D.rm) + '?'; return; }
+    const r = S.reports[D.rm]; if (await put(() => S.db.doc('reports/' + D.rm).delete(), mName(D.rm) + ' removed. Corrections and staff details are kept.')) S.db.save(Array.from({ length: r.parts }, (_, i) => ({ k: `punches/${r.month}-${r.rev}-${i}`, v: null }))).catch(() => {});
+  }
+});
+document.addEventListener('change', e => { const c = e.target.dataset.c; if (c) { e.target.checked ? S.sel.add(c) : S.sel.delete(c); bulk(); } if (e.target.id === 'srt') { S.sort = e.target.value; S.dir = S.sort === 'name' ? 1 : -1; drawStaff(); } });
+document.addEventListener('submit', async e => {
+  e.preventDefault(); if (!S.db || e.target.id === 'lf') return;
+  const b = e.target.querySelector('.main'); b.disabled = true;
+  if (e.target.id === 'tadd') { if (await put(async () => { S.users = await write_('member', ['', { name: $('t-n').value, role: $('t-r').value }]); }, 'Person added. Now make their PIN.')) { $('t-n').value = ''; drawTeam(); } }
+  else if (e.target.id === 'fxf') {
+    const x = S.people.find(p => p.id === S.open).days[S.openDay], st = $('f-s').value, i = $('f-i').value, o = $('f-o').value, raw = x.p, f = { month: S.month, id: S.open, day: S.openDay, status: st, note: $('f-n').value.trim(), at: Date.now() };
+    if (i && i !== raw[0]?.t) f.in = i; if (o && o !== (raw.length > 1 ? raw.at(-1).t : null)) f.out = o;
+    const bo = $('f-bo').value, bi = $('f-bi').value, date = S.month + '-' + pad(S.openDay), had = S.brk[date]?.[S.open] || [], was = had[0] || x.brk?.pairs[0] || [], chg = bo !== (was[0] || '') || bi !== (was[1] || '');
+    if (chg && ((bi && !bo) || (bo && bi && bi < bo))) { b.disabled = false; return say('The break needs an out time first, and a back time after it.'); }
+    const only = st === 'keep' && !f.in && !f.out && !f.note && !x.fix && !x.issue;
+    if (chg && !await saveBreak(date, S.open, bo ? [[bo, bi], ...had.slice(1)] : had.slice(1))) { b.disabled = false; return; }
+    if (chg && only) { say('Break saved.'); drawP(); }
+    else if (await put(() => S.db.doc(`fixes/${S.month}_${seg(S.open)}_${S.openDay}`).set(f), 'Day saved.')) drawP();
+  } else if (e.target.id === 'ppf') {
+    if (await put(() => saveProf(S.open, { team: $('p-t').value.trim(), off: $('p-o').value === '' ? null : +$('p-o').value, joined: $('p-j').value, left: $('p-l').value, mobile: $('p-m').value.trim(), note: $('p-n').value.trim() }), 'Details saved.')) drawP();
+  } else if (e.target.id === 'rules') {
+    const sh = { ...(S.rules?.shifts || {}) }; drawSetup.names.forEach((n, i) => sh[n] = { late: $('r-l' + i).value, early: $('r-e' + i).value });
+    b.blur(); await put(() => S.db.doc('settings/rules').set({ half: +$('r-half').value || 6, brk: +$('r-brk').value || 0, shifts: sh, at: Date.now() }), 'Cut-offs saved. Late and early counts are updated.');
+  }
+  b.disabled = false;
+});
+$('file').onchange = e => pick(e.target.files[0]);
+for (const t of ['dragover', 'dragleave', 'drop']) $('drop').addEventListener(t, e => { e.preventDefault(); $('drop').classList.toggle('on', t === 'dragover'); if (t === 'drop') pick(e.dataTransfer.files[0]); });
+
+// ---------- sign-in and the link to the Google Sheet ----------
+const mem = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch { return null; } };
+let tok = mem('staff-token'), raw = {}, rev = 0, busy = 0, stamp = 0, want = null;
+async function call(fn, args) {
+  const stop = new AbortController(), t = setTimeout(() => stop.abort(), 60000);
+  try { const r = await (await fetch(window.API, { method: 'POST', body: JSON.stringify({ fn, args }), signal: stop.signal })).json(); if (r.ok) return r.v; if (r.e === 'signin') signOut('Please sign in again.'); throw { code: r.e }; }
+  finally { clearTimeout(t); }
+}
+async function write_(fn, args) { busy++; stamp++; try { return await call(fn, [tok, ...args]); } finally { busy--; stamp++; } }
+const gotBreaks = r => { S.brk[r.date] = r.b; if (S.role !== 'gate') raw['breaks/' + r.date] = { month: r.date.slice(0, 7), date: r.date, b: r.b }; compute(); draw(); };
+S.db = {
+  async save(ops) { await write_('write', [ops]); for (const o of ops) if (!o.k.startsWith('punches/')) o.v === null ? delete raw[o.k] : raw[o.k] = o.v; await spread(); },
+  doc: k => ({ set: v => S.db.save([{ k, v }]), delete: () => S.db.save([{ k, v: null }]),
+    // punches asked for together travel in one request
+    get: () => { if (!want) { const w = want = { k: [] }; w.p = Promise.resolve().then(() => { want = null; return call('get', [tok, w.k]); }); } want.k.push(k); return want.p.then(d => ({ exists: !!d[k], data: () => d[k] })); } }),
+};
+const pick_ = c => Object.entries(raw).filter(([k]) => k.startsWith(c + '/')).map(([k, v]) => [k.slice(c.length + 1), v]);
+async function spread() {
+  S.reports = Object.fromEntries(pick_('reports')); S.prof = Object.fromEntries(pick_('staff').map(([, v]) => [v.id, v])); S.fixes = Object.fromEntries(pick_('fixes'));
+  S.brk = Object.fromEntries(pick_('breaks').map(([k, v]) => [k, v.b || {}])); S.rules = raw['settings/rules'] || null; S.booted = true;
+  if (!S.reports[S.month]) { S.month = Object.keys(S.reports).sort().pop() || null; S.day = S.from = S.to = null; }
+  await refresh();
+}
+async function sync() {
+  if (!tok || busy) return; const s = stamp, k = tok;
+  try {
+    const r = await call('sync', [tok, rev]); if (k !== tok || busy || s !== stamp) return;
+    const first = !S.booted, moved = S.role !== r.role; S.me = r.me; S.role = r.role; if (r.team) S.users = r.team;
+    if ($('msg').textContent.startsWith('Could not')) say('');
+    if (r.role === 'gate') { S.names = r.names.map(x => ({ id: x[0], name: x[1] })); S.date = r.date; S.brk = { [r.date]: r.breaks }; S.booted = true; return draw(); }
+    if (r.rev === rev && !first && !moved) return;
+    for (const [d, v] of Object.entries(r.docs)) v === null ? delete raw[d] : raw[d] = v;
+    rev = r.rev; await spread();
+  } catch (e) { if (tok) say('Could not reach the records. Check your internet. The app keeps trying.', true); }
+}
+function signOut(m) {
+  tok = null; mem('staff-token', null); raw = {}; rev = 0; stamp++; Object.assign(S, { reports: {}, prof: {}, fixes: {}, brk: {}, parts: {}, people: [], names: [], users: {}, team: '', q: '', shift: '', series: '', rules: null, month: null, day: null, from: null, to: null, role: '', me: '', booted: false, rq: '' }); S.sel.clear();
+  if ($('pd').open) $('pd').close(); for (const i of ['pf', 'dlist', 'grid', 'stbl', 'clist', 'rtbl', 'rec', 'grec', 'reps', 'rules', 'tl', 'prevw']) $(i).innerHTML = '';
+  $('sub').textContent = 'Staff attendance, breaks and reports'; $('l-msg').textContent = m || ''; drawView();
+}
+$('out').onclick = () => { say(''); signOut(); };
+$('lf').addEventListener('submit', async e => {
+  e.preventDefault(); const b = e.target.querySelector('button'), m = $('l-msg'); b.disabled = true; b.textContent = 'Signing in…'; m.textContent = '';
+  try { const r = await call('login', [$('l-name').value, $('l-pin').value]); tok = r.token; mem('staff-token', tok); $('l-pin').value = ''; drawView(); await sync(); }
+  catch (x) { m.textContent = x.code === 'wrong' ? 'The name or PIN is not right.' : x.code === 'locked' ? 'Too many wrong tries. Wait 15 minutes, or ask for a new PIN.' : 'Could not connect. Check your internet and try again.'; }
+  b.disabled = false; b.textContent = 'Sign in';
+});
+
+// ---------- people who can use the app ----------
+const RN = { manager: 'Manager', viewer: 'View only', gate: 'Door' };
+function drawTeam() {
+  if ($('tl').querySelector('[data-shown]')) return;
+  $('tl').innerHTML = Object.entries(S.users || {}).filter(([, t]) => t).map(([i, t]) => `<div class="row" style="border-top:1px solid var(--line);padding:10px 0;align-items:center"><span style="flex:1 1 140px"><b>${esc(t.name)}</b><br><span class="sm mut">${RN[t.role] || ''}${t.active === false ? ', access stopped' : ''}</span></span>${t.active === false ? '' : `<button data-pin="${esc(i)}">Make new PIN</button>`}<button data-act="${esc(i)}">${t.active === false ? 'Allow again' : 'Stop access'}</button></div>`).join('') || '<p class="mut">Only you so far.</p>';
+}
+$('tl').addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return; const D = b.dataset;
+  if (!D.sure) { D.sure = 1; b.textContent = D.pin ? 'Tap again: old PIN stops' : 'Tap again to confirm'; return; }
+  b.disabled = true;
+  if (D.act) { await put(async () => { S.users = await write_('member', [D.act, { active: S.users[D.act].active === false }]); }, 'Access changed.'); drawTeam(); }
+  if (D.pin) { let p; if (await put(async () => { p = await write_('pin', [D.pin]); })) { const o = document.createElement('p'); o.dataset.shown = 1; o.style.cssText = 'flex:1 1 100%;background:var(--y);color:var(--yi);padding:10px 14px'; o.innerHTML = 'New PIN: <b style="font-size:28px"></b><br>Send it only to this person. It is shown once.<br><button type="button" id="pdone" style="background:#fff;color:#111">Done</button>'; o.querySelector('b').textContent = p; b.parentElement.append(o); o.querySelector('button').onclick = ev => { ev.stopPropagation(); o.remove(); drawTeam(); }; b.remove(); } else drawTeam(); }
+});
+
+// ---------- files, installing, start ----------
+S.dl = { save: async ({ filename, data }) => { const a = document.createElement('a'); a.href = URL.createObjectURL(data); a.download = filename; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); } };
+$('xl').hidden = $('rxl').hidden = false;
+const alone = matchMedia('(display-mode: standalone)').matches || navigator.standalone, ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); let ev;
+if (!alone && !mem('staff-noinstall')) { addEventListener('beforeinstallprompt', e => { e.preventDefault(); ev = e; $('inst').hidden = false; }); if (ios) $('inst').hidden = false; }
+$('instb').onclick = () => { if (ev) { ev.prompt(); $('inst').hidden = true; } else say('On iPhone: open this page in Safari, tap Share, then Add to Home Screen.', true); };
+$('instx').onclick = () => { $('inst').hidden = true; mem('staff-noinstall', '1'); };
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+route(); sync(); setInterval(() => { if (!document.hidden) sync(); }, 45000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) sync(); }); addEventListener('online', sync);
+}
+</script>
+</body>
+</html>
