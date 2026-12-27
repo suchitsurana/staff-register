@@ -82,11 +82,11 @@ nav a{flex:none;padding:11px 14px;color:inherit;text-decoration:none;font-weight
 <style>
 #rtbl td.n{white-space:nowrap}.kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;margin:18px 0}.kpi div{background:var(--con);padding:12px 16px;font-size:14px}.kpi b{display:block;font-size:clamp(28px,6vw,48px);font-weight:500;line-height:1.05}.kpi div:first-child{background:var(--y);color:var(--yi)}
 .tabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.rec{border:1px solid var(--ink);padding:16px;margin:18px 0}.rec li{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.rec ul{list-style:none;margin:12px 0 0;padding:0;max-height:440px;overflow:auto}.rec li div{flex:1 1 180px}.rec li.on{background:var(--y);color:var(--yi);padding-inline:10px}.rec li.on .mut{color:var(--yi)}.rec li.on button{background:#fff;color:#111}
+#v-reports:not(.sum) #rsum{display:none}#v-reports.sum>:not(.keep):not(style){display:none!important}#rsum td.n{white-space:nowrap}#rsum th button{all:unset;cursor:pointer}#rsum th button[data-on]{color:var(--ink);font-weight:700}@media(max-width:600px){#rsum tbody tr{display:flex;flex-wrap:wrap;gap:0 14px}#rsum td:first-child{flex:1 1 100%}#rsum td[data-h]::before{content:attr(data-h) ": ";color:var(--mut)}}.rec{border:1px solid var(--ink);padding:16px;margin:18px 0}.rec li{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.rec ul{list-style:none;margin:12px 0 0;padding:0;max-height:440px;overflow:auto}.rec li div{flex:1 1 180px}.rec li.on{background:var(--y);color:var(--yi);padding-inline:10px}.rec li.on .mut{color:var(--yi)}.rec li.on button{background:#fff;color:#111}
 @media(max-width:600px){#rtbl tr{grid-template-columns:minmax(0,1fr)}#rtbl td.n{text-align:start}#rtbl tr{gap:0 14px;display:flex;flex-wrap:wrap}#rtbl td:first-child{flex:1 1 100%}#rtbl td[data-h]::before{content:attr(data-h) ": ";color:var(--mut)}}
 </style>
 <div class="row" style="justify-content:space-between"><h2 id="rt"></h2><button id="rxl" class="main" hidden>Download all three in Excel</button></div>
-<div class="tabs" id="rk"></div>
+<div class="tabs keep" id="rk"></div><div id="rsum" class="keep"></div>
 <div class="row"><label>From<input type="date" id="r-from"></label><label>To<input type="date" id="r-to"></label><button data-rg="last">Latest day</button><button data-rg="7">Last 7 days</button><button data-rg="m">Whole month</button></div>
 <div id="rec"></div>
 <div class="row" id="flt-reports" style="margin-top:14px"></div>
@@ -118,8 +118,8 @@ nav a{flex:none;padding:11px 14px;color:inherit;text-decoration:none;font-weight
 <section id="v-setup">
 <style>.su{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px}@media(max-width:800px){.su{grid-template-columns:minmax(0,1fr)}}.drop{border:2px dashed var(--ink);padding:22px;display:grid;gap:10px;margin:14px 0;background:var(--con)}.drop.on{background:var(--y);color:var(--yi)}#rules td{padding-right:10px}#rules input{width:100%}</style>
 <div class="su"><div>
-<h2>Update from PagarBook</h2><p style="margin-top:8px">In PagarBook, download the Multi Punch Report for the month and choose it here. The same month is replaced with the newer file. Corrections, breaks, teams and weekly offs stay.</p>
-<label class="drop" id="drop"><span>Choose the .xlsx file, or drop it here</span><input type="file" id="file" accept=".xlsx,.xls,.csv"></label>
+<h2>Update from PagarBook</h2><p style="margin-top:8px">Excel: the Multi Punch Report, with every in and out time. It fills the daily, late, early and break reports.</p><p style="margin-top:8px">PDF: the Attendance Report, with month totals for each person. It fills Reports, Month totals.</p><p style="margin-top:8px">The same month is replaced with the newer file. Corrections, breaks and weekly offs stay.</p>
+<label class="drop" id="drop"><span>Choose the Excel or PDF file, or drop it here</span><input type="file" id="file" accept=".xlsx,.xls,.csv,.pdf,application/pdf"></label>
 <div id="prevw"></div>
 <h3 style="margin-top:28px">Reports loaded</h3><div id="reps"></div>
 </div><div>
@@ -142,6 +142,7 @@ dialog{border:0;padding:0;width:min(860px,100vw);max-width:100vw;max-height:100d
 
 <script>window.API = "https://script.google.com/macros/s/AKfycbwTRE6tdhlM6fiv6LpAMtK_0YzqCjkhBAW6DWiiqGHGC3hHzJBRDyMCtxDDaEmaIWJcWg/exec";</script>
 <script src="logic.js"></script>
+<script src="pdf-report.js"></script>
 <script>
 {
 const A = Att, $ = id => document.getElementById(id);
@@ -248,7 +249,7 @@ function drawMonth() {
 // ---------- late, early and break reports ----------
 const dur = m => m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + m % 60 + ' min' : '');
 const today = () => { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
-const RK = { late: 'Late arrivals', early: 'Left early', brk: 'Breaks' };
+const RK = { late: 'Late arrivals', early: 'Left early', brk: 'Breaks', sum: 'Month totals' };
 function entries(k, people) {
   const r = rep(), out = [], lim = rules().brk;
   for (const p of people) for (let d = S.from; d <= S.to; d++) {
@@ -265,7 +266,57 @@ function byPerson(E, k) {
   return Object.values(g).sort((a, b) => b.n - a.n || b.m - a.m);
 }
 const span = () => { const r = rep(), m = mName(r.month); return S.from === S.to ? S.from + ' ' + m : S.from + ' to ' + S.to + ' ' + m; };
+// month totals from the PagarBook PDF
+const SC = [['n', 'Name'], ['p', 'Present'], ['a', 'Absent'], ['h', 'Half days'], ['w', 'Weekly offs'], ['l', 'Leave'], ['u', 'Unpaid leave'], ['x', 'Not marked'], ['f', 'Fine hours']];
+const fh = m => m ? Math.floor(m / 60) + ':' + pad(m % 60) : '–';
+const totals = () => Object.entries(raw).filter(([k]) => k.startsWith('settings/pdf-')).map(([, v]) => v).sort((a, b) => a.month < b.month ? 1 : -1);
+const Q = { m: null, q: '', t: '', s: 'a', d: -1 };
+function sumRows() { const D = totals().find(t => t.month === Q.m), q = Q.q.trim().toLowerCase(), v = r => Q.s === 'n' ? r.n.toLowerCase() : r[Q.s]; return !D ? [] : D.rows.filter(r => (!q || (r.n + ' ' + r.i).toLowerCase().includes(q)) && (!Q.t || r.t === Q.t)).sort((a, b) => (v(a) > v(b) ? 1 : v(a) < v(b) ? -1 : 0) * Q.d || a.n.localeCompare(b.n)); }
+function drawSum() {
+  const T = totals(), box = $('rsum');
+  $('rk').innerHTML = Object.entries(RK).map(([q, t]) => `<button data-rk="${q}" aria-pressed="${q === 'sum'}">${t}</button>`).join('');
+  if (!T.length) { box.innerHTML = '<h2>Month totals</h2><p style="margin-top:8px">No totals yet. In Setup, choose the Attendance Report PDF from PagarBook.</p>'; return; }
+  if (!T.some(t => t.month === Q.m)) Q.m = T[0].month;
+  const D = T.find(t => t.month === Q.m); if (!D.teams.includes(Q.t)) Q.t = '';
+  if (!$('sq') || box.dataset.k !== T.map(t => t.month + t.at).join() + Q.m) {
+    box.dataset.k = T.map(t => t.month + t.at).join() + Q.m;
+    box.innerHTML = `<div class="row" style="justify-content:space-between"><h2>Month totals, ${mName(D.month)}</h2><div class="row"><button id="scopy">Copy</button><button id="sxl" class="main">Download Excel</button></div></div><div class="row" style="margin-top:14px"><label style="flex:1 1 180px">Search<input type="search" id="sq" placeholder="Name or staff ID"></label><label>Month<select id="sm">${T.map(t => `<option value="${esc(t.month)}" ${t.month === Q.m ? 'selected' : ''}>${mName(t.month)}</option>`).join('')}</select></label><label>Department<select id="st"><option value="">All</option>${D.teams.map(t => `<option>${esc(t)}</option>`).join('')}</select></label><label>Sort by<select id="ss">${SC.map(c => `<option value="${c[0]}">${c[1]}</option>`).join('')}</select></label></div><div id="sb"></div>`;
+    $('sq').value = Q.q; $('st').value = Q.t; $('ss').value = Q.s;
+  }
+  drawSumBody();
+}
+function drawSumBody() {
+  const D = totals().find(t => t.month === Q.m), L = sumRows(), S1 = k => L.reduce((a, r) => a + r[k], 0), dm = A.daysIn(D.month), whole = D.period.startsWith('01 ') && +D.period.slice(9, 11) === dm, over = r => whole && r.p + r.a + r.h + r.w + r.l + r.u + r.x > dm, no = L.filter(over).length;
+  $('sb').innerHTML = `<div class="kpi"><div><b>${L.length}</b>staff</div><div><b>${S1('a')}</b>absent days</div><div><b>${Math.round(S1('f') / 60)} h</b>fine hours</div></div><p class="sm mut" style="max-width:80ch">These are PagarBook's own counts for ${esc(D.period)}, shown as printed in the PDF. ${no ? `For ${no} people (marked +) the printed days add up to more than the ${dm} days in the month. Check these in PagarBook before salary.` : ''}</p>
+  <table class="stack" style="margin-top:12px"><thead><tr>${SC.map(c => `<th class="${c[0] === 'n' ? '' : 'n'}"><button data-ss="${c[0]}" ${Q.s === c[0] ? 'data-on' : ''}>${c[1]}${Q.s === c[0] ? (Q.d > 0 ? ' ↑' : ' ↓') : ''}</button></th>`).join('')}</tr></thead><tbody>${L.map(r => `<tr><td>${r.i && S.people.some(p => p.id === r.i) ? `<button class="lk" data-o="${esc(r.i)}">${esc(r.n)}</button>` : `<b>${esc(r.n)}</b>`} <span class="mut sm">${esc(r.i || 'no ID match')}</span>${over(r) ? ' <i class="k late" style="font-style:normal" title="Days add up to more than the month">+</i>' : ''}<br><span class="sm mut">${esc(r.t)}</span></td>${SC.slice(1).map(c => `<td class="n" data-h="${c[1]}">${c[0] === 'f' ? fh(r.f) : r[c[0]] || '–'}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+}
+$('rsum').addEventListener('input', e => { const i = e.target.id; if (i === 'sq') Q.q = e.target.value; else if (i === 'st') Q.t = e.target.value; else if (i === 'ss') { Q.s = e.target.value; Q.d = Q.s === 'n' ? 1 : -1; } else if (i === 'sm') { Q.m = e.target.value; return drawSum(); } drawSumBody(); });
+$('rsum').addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.ss) { Q.d = Q.s === b.dataset.ss ? -Q.d : b.dataset.ss === 'n' ? 1 : -1; Q.s = b.dataset.ss; $('ss').value = Q.s; drawSumBody(); }
+  if (b.id === 'scopy') { const c = SC.find(x => x[0] === Q.s), k = c[0] === 'n' ? SC[2] : c; try { await navigator.clipboard.writeText(`${mName(Q.m)}, ${Q.t || 'all departments'}: ${k[1]}\n` + sumRows().map((r, i) => `${i + 1}. ${r.n}: ${k[0] === 'f' ? fh(r.f) : r[k[0]]}`).join('\n')); say('Copied. Paste it in WhatsApp or anywhere else.'); } catch { say('Copying is blocked in this browser.'); } }
+  if (b.id === 'sxl') { b.disabled = true; try { await lib(); const wb = XLSX.utils.book_new(), s = XLSX.utils.aoa_to_sheet([['Staff ID', 'Name', 'Department', ...SC.slice(1).map(c => c[1] === 'Fine hours' ? 'Fine (minutes)' : c[1])], ...sumRows().map(r => [r.i, r.n, r.t, ...SC.slice(1).map(c => r[c[0]])])]); s['!cols'] = [10, 32, 24, ...Array(8).fill(13)].map(w => ({ wch: w })); XLSX.utils.book_append_sheet(wb, s, 'Totals'); await S.dl.save({ filename: 'Month totals ' + mName(Q.m) + '.xlsx', data: new Blob([XLSX.write(wb, { bookType: 'xlsx', type: 'array', compression: true })]) }); } catch (x) { say(x.message || 'The file could not be made.', true); } b.disabled = false; }
+});
+// reading the PDF
+const pdfLib = () => pdfLib.p ??= new Promise((ok, no) => { const s = document.createElement('script'), B = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/'; s.src = B + 'pdf.min.js'; s.onload = () => { pdfjsLib.GlobalWorkerOptions.workerSrc = B + 'pdf.worker.min.js'; ok(); }; s.onerror = () => { pdfLib.p = null; no(new Error('The PDF reader did not load. Check the connection and try again.')); }; document.head.append(s); });
+async function pickPdf(file) {
+  const box = $('prevw'); box.innerHTML = '<p>Reading the PDF…</p>';
+  try {
+    await pdfLib(); let d; try { d = await pdfjsLib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise; } catch (e) { throw new Error(e?.name === 'PasswordException' ? 'This PDF has a password. Remove it and try again.' : 'This PDF could not be opened.'); }
+    const pages = []; for (let n = 1; n <= d.numPages; n++) { const t = await (await d.getPage(n)).getTextContent(); pages.push(t.items.map(i => ({ s: i.str, x: i.transform[4], y: i.transform[5], w: i.width, h: Math.abs(i.transform[3]) }))); if (n % 5 === 0) box.innerHTML = `<p>Reading page ${n} of ${d.numPages}…</p>`; }
+    const R = PdfReport.parsePdf(pages); PdfReport.matchNames(R.rows, S.people.map(p => ({ i: p.id, n: p.name })));
+    const un = R.rows.filter(r => !r.i), fill = R.rows.filter(r => r.i && !(S.prof[r.i]?.team)), old = raw['settings/pdf-' + R.month]; S.imp = { pdf: R, fill };
+    box.innerHTML = `<h3>${mName(R.month)} totals</h3><p>${R.rows.length} staff in ${R.teams.length} departments, ${esc(R.period)}. This PDF has no in and out times, so it does not change the daily, late, early or break reports.${old ? ' It replaces the totals already saved for this month.' : ''}</p>${R.bad.length ? `<p style="margin-top:8px"><b>Could not read clearly, so please check: ${esc(R.bad.join('; '))}</b></p>` : '<p style="margin-top:8px">The number of staff read matches the PDF for every department.</p>'}${un.length ? `<p style="margin-top:8px">Not matched to one staff ID: ${esc(un.map(r => r.n).join(', '))}. Their totals are still saved.</p>` : ''}${fill.length ? `<label style="display:flex;gap:10px;align-items:start;margin-top:12px"><input type="checkbox" id="pfill" class="cb" checked style="flex:none"><span>Also set the department as team for ${fill.length} staff who have no team yet</span></label>` : ''}<div class="row" style="margin-top:12px"><button class="main" id="psave">Save these totals</button><button id="ino">Cancel</button></div>`;
+  } catch (e) { S.imp = null; box.innerHTML = `<p><b>${esc(e.message || 'This PDF could not be read.')}</b></p>`; }
+}
+async function savePdf() {
+  const { pdf: R, fill } = S.imp, b = $('psave'), teams = $('pfill')?.checked; b.disabled = true; b.textContent = 'Saving…';
+  const ops = [{ k: 'settings/pdf-' + R.month, v: { month: R.month, period: R.period, teams: R.teams, rows: R.rows, at: Date.now() } }];
+  if (teams) for (const r of fill) ops.push({ k: 'staff/' + seg(r.i), v: { ...(S.prof[r.i] || {}), team: r.t, id: r.i, at: Date.now() } });
+  if (await put(() => S.db.save(ops), mName(R.month) + ' totals saved.')) { S.imp = null; $('prevw').innerHTML = ''; $('file').value = ''; Q.m = R.month; Q.q = Q.t = ''; S.rk = 'sum'; location.hash = 'reports'; } else { b.disabled = false; b.textContent = 'Save these totals'; }
+}
 function drawReports() {
+  $('v-reports').classList.toggle('sum', S.rk === 'sum'); if (S.rk === 'sum') return drawSum();
   const r = rep(), k = S.rk, B = k === 'brk', lim = rules().brk, E = entries(k, shown()), P = byPerson(E, k), F = B ? E.filter(e => e.full) : E, mins = F.reduce((a, e) => a + e.m, 0);
   drawReports.d = { E, P };
   $('rt').textContent = RK[k] + ', ' + span();
@@ -362,6 +413,7 @@ function drawCheck() {
 function drawSetup() {
   const R = rules(), names = [...new Set([...(rep()?.shifts || []), ...(S.rules ? Object.keys(S.rules.shifts || {}) : [])])];
   $('reps').innerHTML = Object.keys(S.reports).length ? `<table><tbody>${Object.values(S.reports).sort((a, b) => a.month < b.month ? 1 : -1).map(r => `<tr><td><b>${mName(r.month)}</b><br><span class="sm mut">${r.staff} staff, ${r.punches} punches, up to ${r.through} ${A.MON[+r.month.slice(5) - 1]} ${esc(r.upto)}</span></td><td class="n"><button data-rm="${r.month}">Remove</button></td></tr>`).join('')}</tbody></table>` : '<p class="mut">None yet.</p>';
+  $('reps').insertAdjacentHTML('beforeend', totals().map(t => `<div class="row" style="justify-content:space-between;align-items:center;padding:8px 10px 8px 0;border-bottom:1px solid var(--line)"><span><b>${mName(t.month)} totals</b><br><span class="sm mut">From PDF, ${t.rows.length} staff</span></span><button data-rs="${esc(t.month)}">Remove</button></div>`).join(''));
   $('teamb').hidden = S.role !== 'owner'; if (S.role === 'owner') drawTeam();
   if ($('rules').contains(document.activeElement)) return;
   drawSetup.names = names;
@@ -369,7 +421,7 @@ function drawSetup() {
 }
 const lib = () => lib.p ??= new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'; s.onload = ok; s.onerror = () => { lib.p = null; no(new Error('The Excel reader did not load. Check the connection and try again.')); }; document.head.append(s); });
 async function pick(file) {
-  if (!file) return; const box = $('prevw'); box.innerHTML = '<p>Reading the file…</p>';
+  if (!file) return; if (/\.pdf$/i.test(file.name) || file.type === 'application/pdf') return pickPdf(file); const box = $('prevw'); box.innerHTML = '<p>Reading the file…</p>';
   try {
     await lib(); const wb = XLSX.read(await file.arrayBuffer());
     const x = A.parseReport(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: false, defval: '' }), file.name);
@@ -409,6 +461,7 @@ function drawP() {
   ${x ? `<form class="fxf" id="fxf"><h3>${WD[A.dow(r.month, x.d)]}, ${x.d} ${mName(r.month)}</h3><p class="sm">${esc(detail(x))}. ${x.p.length ? 'PagarBook punches: ' + x.p.map(q => q.t + (q.kept ? ' (from an earlier report)' : q.dev >= 0 ? ' (' + esc(r.devices[q.dev]) + ')' : ' (device not recorded)')).join(', ') : 'No punch in PagarBook.'}</p>
   <div class="two"><label>Mark as<select id="f-s">${[['keep', 'As punched, checked'], ['P', 'Present'], ['H', 'Half day'], ['O', 'Weekly off'], ['L', 'Paid leave'], ['U', 'Unpaid leave'], ['A', 'Absent']].map(o => `<option value="${o[0]}" ${x.fix?.status === o[0] ? 'selected' : ''}>${o[1]}</option>`).join('')}</select></label><label>In time<input type="time" id="f-i" value="${esc(x.in || '')}"></label><label>Out time<input type="time" id="f-o" value="${esc(x.out || '')}"></label><label>Break out<input type="time" id="f-bo" value="${esc(bk[0] || '')}"></label><label>Break back<input type="time" id="f-bi" value="${esc(bk[1] || '')}"></label></div><label>Note<input id="f-n" value="${esc(x.fix?.note || '')}" placeholder="Reason, or who approved it"></label>
   <div class="row"><button class="main">Save this day</button>${x.fix ? '<button type="button" id="f-x">Remove correction</button>' : ''}</div></form>` : `<p class="sm mut" style="margin-top:8px">${canEdit() ? 'Choose a day to correct it.' : 'Choose a day to see its punches.'}</p>`}
+  ${totals().map(t => { const q = t.rows.find(x => x.i === p.id); return q ? `<p class="sm" style="margin-top:12px"><b>${mName(t.month)}, PagarBook totals:</b> present ${q.p}, absent ${q.a}, half days ${q.h}, weekly offs ${q.w}, leave ${q.l}, unpaid leave ${q.u}, fine ${fh(q.f)} hours</p>` : ''; }).join('')}
   <form id="ppf" style="margin-top:28px;display:grid;gap:12px"><h3>Staff details</h3><div class="two"><label>Team or floor<input id="p-t" list="teams" value="${esc(pr.team || '')}"></label><label>Weekly off<select id="p-o">${offOpts(pr.off, 'Work out from pattern')}</select></label><label>Joined on<input type="date" id="p-j" value="${esc(pr.joined || '')}"></label><label>Left on<input type="date" id="p-l" value="${esc(pr.left || '')}"></label><label>Mobile<input type="tel" id="p-m" value="${esc(pr.mobile || '')}"></label></div><label>Notes<textarea id="p-n" rows="3">${esc(pr.note || '')}</textarea></label><div><button class="main">Save details</button></div></form>`;
   if (!canEdit()) { $('ppf').remove(); $('fxf')?.querySelectorAll('.two,.row,label').forEach(e => e.remove()); }
   $('pd').scrollTop = h;
@@ -473,6 +526,8 @@ document.addEventListener('click', async e => {
   }
   else if (b.id === 'f-x') { const id = `${S.month}_${seg(S.open)}_${S.openDay}`; if (await put(() => S.db.doc('fixes/' + id).delete(), 'Correction removed.')) drawP(); }
   else if (b.id === 'isave') saveImport();
+  else if (b.id === 'psave') savePdf();
+  else if (D.rs) { if (!D.sure) { D.sure = 1; b.textContent = 'Remove totals?'; return; } b.disabled = true; await put(() => S.db.doc('settings/pdf-' + D.rs).delete(), 'Totals removed. Teams are kept.'); }
   else if (b.id === 'ino') { S.imp = null; $('prevw').innerHTML = ''; $('file').value = ''; }
   else if (D.rm) {
     if (!D.sure) { D.sure = 1; b.textContent = 'Remove ' + mName(D.rm) + '?'; return; }
