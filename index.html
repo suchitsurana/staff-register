@@ -24,6 +24,8 @@ button{cursor:pointer;font-weight:500}button:hover{border-color:var(--ink)}butto
 table{border-collapse:collapse;width:100%}th{font-weight:500;font-size:14px;color:var(--mut);text-align:start}td,th{padding:8px 10px 8px 0;border-bottom:1px solid var(--line);vertical-align:middle}td.n,th.n{text-align:end}
 .lk{all:unset;cursor:pointer;font-weight:600;overflow-wrap:anywhere}.lk:hover{text-decoration:underline}.lk:focus-visible{outline:3px solid var(--ink)}
 @media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;grid-template-columns:1fr auto;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:1px 0}}
+th button{all:unset;cursor:pointer;padding-block:4px}th button:hover{color:var(--ink);text-decoration:underline}th button[data-on]{color:var(--ink);font-weight:700}th button:focus-visible{outline:3px solid var(--ink)}
+@media(max-width:600px){table.stack,.stack tbody,.stack thead{display:block;max-width:100%}.stack thead tr,#stbl thead tr,#rtbl thead tr,#rsum thead tr{display:flex!important;flex-wrap:nowrap!important;gap:6px!important;overflow-x:auto;padding-block:6px 10px}.stack th{flex:none;border:0;padding:0}.stack th:not(:has(button)){display:none}.stack th button{border:1px solid var(--line);padding:9px 12px;color:var(--ink)}.stack th button[data-on]{background:var(--ink);color:var(--bg)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -82,7 +84,7 @@ nav a{flex:none;padding:11px 14px;color:inherit;text-decoration:none;font-weight
 <style>
 #rtbl td.n{white-space:nowrap}.kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;margin:18px 0}.kpi div{background:var(--con);padding:12px 16px;font-size:14px}.kpi b{display:block;font-size:clamp(28px,6vw,48px);font-weight:500;line-height:1.05}.kpi div:first-child{background:var(--y);color:var(--yi)}
 .tabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-#v-reports:not(.sum) #rsum{display:none}#v-reports.sum>:not(.keep):not(style){display:none!important}#rsum td.n{white-space:nowrap}#rsum th button{all:unset;cursor:pointer}#rsum th button[data-on]{color:var(--ink);font-weight:700}@media(max-width:600px){#rsum tbody tr{display:flex;flex-wrap:wrap;gap:0 14px}#rsum td:first-child{flex:1 1 100%}#rsum td[data-h]::before{content:attr(data-h) ": ";color:var(--mut)}}.rec{border:1px solid var(--ink);padding:16px;margin:18px 0}.rec li{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.rec ul{list-style:none;margin:12px 0 0;padding:0;max-height:440px;overflow:auto}.rec li div{flex:1 1 180px}.rec li.on{background:var(--y);color:var(--yi);padding-inline:10px}.rec li.on .mut{color:var(--yi)}.rec li.on button{background:#fff;color:#111}
+#v-reports:not(.sum) #rsum{display:none}#v-reports.sum>:not(.keep):not(style){display:none!important}#rsum td.n{white-space:nowrap}@media(max-width:600px){#rsum tbody tr{display:flex;flex-wrap:wrap;gap:0 14px}#rsum td:first-child{flex:1 1 100%}#rsum td[data-h]::before{content:attr(data-h) ": ";color:var(--mut)}}.rec{border:1px solid var(--ink);padding:16px;margin:18px 0}.rec li{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.rec ul{list-style:none;margin:12px 0 0;padding:0;max-height:440px;overflow:auto}.rec li div{flex:1 1 180px}.rec li.on{background:var(--y);color:var(--yi);padding-inline:10px}.rec li.on .mut{color:var(--yi)}.rec li.on button{background:#fff;color:#111}
 @media(max-width:600px){#rtbl tr{grid-template-columns:minmax(0,1fr)}#rtbl td.n{text-align:start}#rtbl tr{gap:0 14px;display:flex;flex-wrap:wrap}#rtbl td:first-child{flex:1 1 100%}#rtbl td[data-h]::before{content:attr(data-h) ": ";color:var(--mut)}}
 </style>
 <div class="row" style="justify-content:space-between"><h2 id="rt"></h2><button id="rxl" class="main" hidden>Download all three in Excel</button></div>
@@ -100,7 +102,6 @@ nav a{flex:none;padding:11px 14px;color:inherit;text-decoration:none;font-weight
 <style>
 .bulk{background:var(--y);color:var(--yi);padding:12px 14px;margin:14px 0;position:sticky;bottom:0;z-index:3}.bulk label{color:var(--yi)}.bulk input,.bulk select,.bulk button{background:#fff;color:#111;border-color:#111}
 #stbl input[type=checkbox],.cb{min-height:0;width:22px;height:22px;accent-color:var(--ink)}
-#stbl th button{all:unset;cursor:pointer}#stbl th button[data-on]{color:var(--ink);font-weight:700}
 @media(max-width:600px){#stbl tr{grid-template-columns:34px 1fr}#stbl td{grid-column:2}#stbl td:first-child{grid-column:1;grid-row:1/9}#stbl tbody tr{display:flex;flex-wrap:wrap;gap:2px 12px}#stbl td:first-child{order:0;width:24px}#stbl td:nth-child(2){flex:1 1 calc(100% - 40px)}#stbl td.n{text-align:start;font-size:14px;padding:0}#stbl td.n::before{content:attr(data-h) ": ";color:var(--mut)}}
 </style>
 <h2 style="margin-bottom:16px">Staff totals for the month</h2>
@@ -188,6 +189,22 @@ async function loadParts() {
 }
 async function refresh() { await loadParts(); compute(); draw(); }
 
+// ---------- sorting from the headers ----------
+// SO keeps the chosen column for each table. A column is [key, label, class, first direction, tooltip].
+const SO = {};
+const hd = (t, cols, def) => { const [k, d] = SO[t] || def; return cols.map(([c, l, cl = '', f = 1, tip]) => c ? `<th class="${cl}" aria-sort="${c === k ? (d > 0 ? 'ascending' : 'descending') : 'none'}"><button type="button" data-hs="${t}:${c}:${f}" ${c === k ? 'data-on' : ''} ${tip ? `title="${tip}"` : ''}>${l}${c === k ? (d > 0 ? ' ↑' : ' ↓') : ''}</button></th>` : `<th class="${cl}">${l}</th>`).join(''); };
+function so(t, list, val, def) {
+  const [k, d] = SO[t] || def, V = new Map(list.map(x => [x, val(x, k)])), no = v => v == null || v === '';
+  return [...list].sort((a, b) => { const x = V.get(a), y = V.get(b); return no(x) || no(y) ? no(x) - no(y) : (typeof x === 'string' ? x.localeCompare(y) : x - y) * d; });
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-hs]'); if (!b) return; const [t, k, f] = b.dataset.hs.split(':'), on = 'on' in b.dataset, cur = b.closest('th').getAttribute('aria-sort') === 'ascending' ? 1 : -1;
+  SO[t] = [k, on ? -cur : +f];
+  if (t === 'rules') { sortRules(); return; }
+  const x = b.closest('.scroll')?.scrollLeft, hx = b.closest('tr').scrollLeft; drawView();
+  const n = document.querySelector(`[data-hs^="${t}:${k}:"]`); if (n) { const sc = n.closest('.scroll'); if (sc) sc.scrollLeft = x; n.closest('tr').scrollLeft = hx; n.focus({ preventScroll: true }); }
+});
+
 // ---------- filters ----------
 function filterBar(host) {
   host.innerHTML = `<label style="flex:1 1 190px">Search<input type="search" data-f="q" id="${host.id}-q" placeholder="Name or staff ID"></label>
@@ -225,9 +242,10 @@ function drawDay() {
   $('bars').innerHTML = future ? '' : B.map((b, i) => { const t = b[0] + b[1], hh = t / mx * 100; return `<i title="${A.hm(lo + i * step)}: ${t} arrived, ${b[1]} late">${i === pk ? `<s style="bottom:calc(${hh}% + 2px)">${t}</s>` : ''}<u class="l" style="height:${b[1] / mx * 100}%"></u><u style="height:${b[0] / mx * 100}%"></u></i>`; }).join('');
   $('ax').innerHTML = future ? '' : B.map((b, i) => `<span>${i === n - 1 ? '<span style="float:right">later</span>' : (i - 3) % 6 === 0 ? A.hm(lo + i * step) : ''}</span>`).join('');
   $('seg').innerHTML = SEGS.map(([k, t]) => `<button data-s="${k}" aria-pressed="${S.seg === k}">${t}<b>${c[k]}</b></button>`).join('') + '<button id="copy">Copy this list</button>';
-  const f = SEGS.find(s => s[0] === S.seg)[2], list = all.filter(o => f(o.x));
+  const f = SEGS.find(s => s[0] === S.seg)[2], DD = ['name', 1], dv = (x, i) => x.p[0] ? (x.p[0].dev < 0 ? 'Not recorded' : r.devices[x.p[0].dev]) : '';
+  const list = so('day', all.filter(o => f(o.x)), ({ p, x }, k) => ({ name: p.name, st: x.late && 'PI'.includes(x.code) ? 1000 + x.late : { P: 1, I: 1, H: 2, M: 3, A: 4, O: 5, L: 6, U: 7 }[x.code], in: x.in ? A.min(x.in) : null, hrs: x.hrs, shift: x.shift || p.shift, dev: dv(x) })[k], DD);
   drawDay.list = list;
-  $('dlist').innerHTML = !list.length ? '<p class="mut">Nobody here for this day and filter.</p>' : `<table class="stack"><thead><tr><th>Name</th><th>Status</th><th>In – out</th><th>Hours</th><th>Shift</th><th>Device</th></tr></thead><tbody>${list.map(({ p, x }) => `<tr><td><button class="lk" data-o="${esc(p.id)}" data-d="${d}">${esc(p.name)}</button> <span class="mut sm">${esc(p.id)}</span></td><td>${mark(x)} <span class="sm">${esc(detail(x))}</span></td><td>${x.in ? x.in + ' – ' + (x.out || '…') : ''}</td><td>${x.hrs != null ? h1(x.hrs) + ' h' : ''}</td><td class="sm mut">${esc(x.shift || p.shift)}</td><td class="sm mut">${x.p[0] ? esc(x.p[0].dev < 0 ? 'Not recorded' : r.devices[x.p[0].dev]) : ''}</td></tr>`).join('')}</tbody></table>`;
+  $('dlist').innerHTML = !list.length ? '<p class="mut">Nobody here for this day and filter.</p>' : `<table class="stack"><thead><tr>${hd('day', [['name', 'Name'], ['st', 'Status', '', -1, 'Latest arrivals first'], ['in', 'In – out'], ['hrs', 'Hours', '', -1], ['shift', 'Shift'], ['dev', 'Device']], DD)}</tr></thead><tbody>${list.map(({ p, x }) => `<tr><td><button class="lk" data-o="${esc(p.id)}" data-d="${d}">${esc(p.name)}</button> <span class="mut sm">${esc(p.id)}</span></td><td>${mark(x)} <span class="sm">${esc(detail(x))}</span></td><td>${x.in ? x.in + ' – ' + (x.out || '…') : ''}</td><td>${x.hrs != null ? h1(x.hrs) + ' h' : ''}</td><td class="sm mut">${esc(x.shift || p.shift)}</td><td class="sm mut">${x.p[0] ? esc(x.p[0].dev < 0 ? 'Not recorded' : r.devices[x.p[0].dev]) : ''}</td></tr>`).join('')}</tbody></table>`;
 }
 function detail(x) {
   const a = [];
@@ -242,10 +260,10 @@ function detail(x) {
 
 // ---------- month ----------
 function drawMonth() {
-  const r = rep(), l = shown(), D = Array.from({ length: r.days }, (_, i) => i + 1);
+  const r = rep(), MD = ['name', 1], D = Array.from({ length: r.days }, (_, i) => i + 1), l = so('month', shown(), (p, k) => k === 'name' ? p.name : k[0] === 'd' ? (p.days[+k.slice(1)].in ? A.min(p.days[+k.slice(1)].in) : null) : p.t[k], MD);
   $('mt').textContent = mName(r.month) + ', ' + l.length + ' staff';
   const T = [['came', 'Came in'], ['late', 'Late'], ['A', 'No punch'], ['O', 'Off'], ['counted', 'Counted']];
-  $('grid').innerHTML = `<table><thead><tr><th class="nm">Name</th>${D.map(d => `<th class="${A.dow(r.month, d) === 2 ? 'tu' : ''}">${d}<br>${A.DOW[A.dow(r.month, d)][0]}</th>`).join('')}${T.map(t => `<th class="t">${t[1]}</th>`).join('')}</tr></thead><tbody>${l.map(p => `<tr><td class="nm"><button class="lk" data-o="${esc(p.id)}">${esc(p.name)}</button></td>${D.map(d => `<td title="${d}: ${esc(p.days[d].in || '')}${p.days[d].out ? '–' + p.days[d].out : ''} ${esc(detail(p.days[d]))}">${mark(p.days[d])}</td>`).join('')}${T.map(t => `<td class="t">${p.t[t[0]]}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  $('grid').innerHTML = `<table><thead><tr>${hd('month', [['name', 'Name', 'nm'], ...D.map(d => ['d' + d, d + '<br>' + A.DOW[A.dow(r.month, d)][0], A.dow(r.month, d) === 2 ? 'tu' : '', 1, 'Sort by arrival time on this day']), ...T.map(t => [t[0], t[1], 't', -1])], MD)}</tr></thead><tbody>${l.map(p => `<tr><td class="nm"><button class="lk" data-o="${esc(p.id)}">${esc(p.name)}</button></td>${D.map(d => `<td title="${d}: ${esc(p.days[d].in || '')}${p.days[d].out ? '–' + p.days[d].out : ''} ${esc(detail(p.days[d]))}">${mark(p.days[d])}</td>`).join('')}${T.map(t => `<td class="t">${p.t[t[0]]}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
 }
 
 // ---------- late, early and break reports ----------
@@ -282,8 +300,8 @@ function drawSum() {
   const D = T.find(t => t.month === Q.m); if (!D.teams.includes(Q.t)) Q.t = '';
   if (!$('sq') || box.dataset.k !== T.map(t => t.month + t.at).join() + Q.m) {
     box.dataset.k = T.map(t => t.month + t.at).join() + Q.m;
-    box.innerHTML = `<div class="row" style="justify-content:space-between"><h2>Month totals, ${mName(D.month)}</h2><div class="row"><button id="scopy">Copy</button><button id="sxl" class="main">Download Excel</button></div></div><div class="row" style="margin-top:14px"><label style="flex:1 1 180px">Search<input type="search" id="sq" placeholder="Name or staff ID"></label><label>Month<select id="sm">${T.map(t => `<option value="${esc(t.month)}" ${t.month === Q.m ? 'selected' : ''}>${mName(t.month)}</option>`).join('')}</select></label><label>Department<select id="st"><option value="">All</option>${D.teams.map(t => `<option>${esc(t)}</option>`).join('')}</select></label><label>Sort by<select id="ss">${SC.map(c => `<option value="${c[0]}">${c[1]}</option>`).join('')}</select></label></div><div id="sb"></div>`;
-    $('sq').value = Q.q; $('st').value = Q.t; $('ss').value = Q.s;
+    box.innerHTML = `<div class="row" style="justify-content:space-between"><h2>Month totals, ${mName(D.month)}</h2><div class="row"><button id="scopy">Copy</button><button id="sxl" class="main">Download Excel</button></div></div><div class="row" style="margin-top:14px"><label style="flex:1 1 180px">Search<input type="search" id="sq" placeholder="Name or staff ID"></label><label>Month<select id="sm">${T.map(t => `<option value="${esc(t.month)}" ${t.month === Q.m ? 'selected' : ''}>${mName(t.month)}</option>`).join('')}</select></label><label>Department<select id="st"><option value="">All</option>${D.teams.map(t => `<option>${esc(t)}</option>`).join('')}</select></label></div><div id="sb"></div>`;
+    $('sq').value = Q.q; $('st').value = Q.t;
   }
   drawSumBody();
 }
@@ -292,10 +310,10 @@ function drawSumBody() {
   $('sb').innerHTML = `<div class="kpi"><div><b>${L.length}</b>staff</div><div><b>${S1('a')}</b>absent days</div><div><b>${Math.round(S1('f') / 60)} h</b>fine hours</div></div><p class="sm mut" style="max-width:80ch">These are PagarBook's own counts for ${esc(D.period)}, shown as printed in the PDF. ${no ? `For ${no} people (marked +) the printed days add up to more than the ${dm} days in the month. Check these in PagarBook before salary.` : ''}</p>
   <table class="stack" style="margin-top:12px"><thead><tr>${SC.map(c => `<th class="${c[0] === 'n' ? '' : 'n'}"><button data-ss="${c[0]}" ${Q.s === c[0] ? 'data-on' : ''}>${c[1]}${Q.s === c[0] ? (Q.d > 0 ? ' ↑' : ' ↓') : ''}</button></th>`).join('')}</tr></thead><tbody>${L.map(r => `<tr><td>${r.i && S.people.some(p => p.id === r.i) ? `<button class="lk" data-o="${esc(r.i)}">${esc(r.n)}</button>` : `<b>${esc(r.n)}</b>`} <span class="mut sm">${esc(r.i || 'no ID match')}</span>${over(r) ? ' <i class="k late" style="font-style:normal" title="Days add up to more than the month">+</i>' : ''}<br><span class="sm mut">${esc(r.t)}</span></td>${SC.slice(1).map(c => `<td class="n" data-h="${c[1]}">${c[0] === 'f' ? fh(r.f) : r[c[0]] || '–'}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
 }
-$('rsum').addEventListener('input', e => { const i = e.target.id; if (i === 'sq') Q.q = e.target.value; else if (i === 'st') Q.t = e.target.value; else if (i === 'ss') { Q.s = e.target.value; Q.d = Q.s === 'n' ? 1 : -1; } else if (i === 'sm') { Q.m = e.target.value; return drawSum(); } drawSumBody(); });
+$('rsum').addEventListener('input', e => { const i = e.target.id; if (i === 'sq') Q.q = e.target.value; else if (i === 'st') Q.t = e.target.value; else if (i === 'sm') { Q.m = e.target.value; return drawSum(); } drawSumBody(); });
 $('rsum').addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.ss) { Q.d = Q.s === b.dataset.ss ? -Q.d : b.dataset.ss === 'n' ? 1 : -1; Q.s = b.dataset.ss; $('ss').value = Q.s; drawSumBody(); }
+  if (b.dataset.ss) { Q.d = Q.s === b.dataset.ss ? -Q.d : b.dataset.ss === 'n' ? 1 : -1; Q.s = b.dataset.ss;  drawSumBody(); }
   if (b.id === 'scopy') { const c = SC.find(x => x[0] === Q.s), k = c[0] === 'n' ? SC[2] : c; try { await navigator.clipboard.writeText(`${mName(Q.m)}, ${Q.t || 'all departments'}: ${k[1]}\n` + sumRows().map((r, i) => `${i + 1}. ${r.n}: ${k[0] === 'f' ? fh(r.f) : r[k[0]]}`).join('\n')); say('Copied. Paste it in WhatsApp or anywhere else.'); } catch { say('Copying is blocked in this browser.'); } }
   if (b.id === 'sxl') { b.disabled = true; try { await lib(); const wb = XLSX.utils.book_new(), s = XLSX.utils.aoa_to_sheet([['Staff ID', 'Name', 'Department', ...SC.slice(1).map(c => c[1] === 'Fine hours' ? 'Fine (minutes)' : c[1])], ...sumRows().map(r => [r.i, r.n, r.t, ...SC.slice(1).map(c => r[c[0]])])]); s['!cols'] = [10, 32, 24, ...Array(8).fill(13)].map(w => ({ wch: w })); XLSX.utils.book_append_sheet(wb, s, 'Totals'); await S.dl.save({ filename: 'Month totals ' + mName(Q.m) + '.xlsx', data: new Blob([XLSX.write(wb, { bookType: 'xlsx', type: 'array', compression: true })]) }); } catch (x) { say(x.message || 'The file could not be made.', true); } b.disabled = false; }
 });
@@ -310,7 +328,8 @@ function drawReports() {
   if (!rep() && S.rk !== 'sum') { S.rk = 'sum'; say(mName(S.month) + ' has month totals only. Late, early and breaks need the Excel report.'); }
   $('v-reports').classList.toggle('sum', S.rk === 'sum'); if (S.rk === 'sum') return drawSum();
   const r = rep(), k = S.rk, B = k === 'brk', lim = rules().brk, E = entries(k, shown()), P = byPerson(E, k), F = B ? E.filter(e => e.full) : E, mins = F.reduce((a, e) => a + e.m, 0);
-  drawReports.d = { E, P };
+  const PD = ['n', -1], ED = ['d', -1], PS = so('rp', P, (o, c) => ({ name: o.p.name, n: o.n, m: o.m, avg: o.m / o.n, max: o.max, over: o.over, last: Math.max(...o.days) })[c], PD), ES = so('rd', E, (e, c) => ({ name: e.p.name, d: e.d, shift: e.x.shift || e.p.shift, a: e.a, b: B ? e.x.brk.pairs[0]?.[0] || e.x.brk.open || e.x.brk.mid[0] : e.b, m: B && !e.full ? null : e.m, src: e.x.brk?.src })[c], ED);
+  drawReports.d = { E: ES, P: PS };
   $('rt').textContent = RK[k] + ', ' + span();
   $('rk').innerHTML = Object.entries(RK).map(([q, t]) => `<button data-rk="${q}" aria-pressed="${q === k}">${t}</button>`).join('');
   for (const [i, d] of [['r-from', S.from], ['r-to', S.to]]) { const e = $(i); e.min = r.month + '-01'; e.max = r.month + '-' + pad(r.days); if (document.activeElement !== e) e.value = r.month + '-' + pad(d); }
@@ -319,12 +338,12 @@ function drawReports() {
   $('rkpi').innerHTML = B ? kp(F.length, 'complete break days') + kp(F.filter(e => e.over).length, 'over ' + lim + ' min') + kp(F.length ? dur(Math.round(mins / F.length)) : '–', 'average break') : kp(E.length, k === 'late' ? 'late arrivals' : 'early exits') + kp(P.length, 'staff') + kp(E.length ? dur(Math.round(mins / E.length)) : '–', k === 'late' ? 'average delay' : 'average time early');
   $('rnote').textContent = B ? 'PagarBook keeps only the first and last punch for most days, so older breaks are not in the report. A day marked "Not complete" has a mid-day punch but no matching second time, so no length is worked out. Record breaks above, or open a name to enter one for a past day.' : k === 'late' ? 'Counted from the shift cut-off in Setup, not from the shift start. Short days are included when the person also came late.' : 'Counted up to the "early if out before" time in Setup. Short days are included. Today is left out until the day is finished.';
   drawRec();
-  const L = S.rb === 'p' ? P : E, cap = S.more ? L.length : 300, row = L.slice(0, cap);
+  const L = S.rb === 'p' ? PS : ES, cap = S.more ? L.length : 300, row = L.slice(0, cap);
   const nm = (p, d) => `<button class="lk" data-o="${esc(p.id)}" ${d ? `data-d="${d}"` : ''}>${esc(p.name)}</button> <span class="mut sm">${esc(p.id)}</span>`;
-  const td = (h, v, c = 'n') => `<td class="${c}" data-h="${h}">${v}</td>`, th = a => '<thead><tr>' + a.map((t, i) => `<th class="${i && t[0] !== '!' ? 'n' : ''}">${t.replace('!', '')}</th>`).join('') + '</tr></thead>';
+  const td = (h, v, c = 'n') => `<td class="${c}" data-h="${h}">${v}</td>`, th = (t, a, q) => '<thead><tr>' + hd(t, a, q) + '</tr></thead>';
   let h;
-  if (S.rb === 'p') h = th(['Name', B ? 'Days' : k === 'late' ? 'Times late' : 'Times early', 'Total time', 'Average', 'Longest', ...(B ? ['Days over ' + lim + ' min'] : []), '!Dates']) + '<tbody>' + row.map(o => `<tr><td>${nm(o.p)}</td>${td(B ? 'Days' : 'Times', '<b>' + o.n + '</b>')}${td('Total', dur(o.m))}${td('Average', dur(Math.round(o.m / o.n)))}${td('Longest', dur(o.max))}${B ? td('Days over', o.over) : ''}${td('Dates', [...o.days].sort((a, b) => a - b).join(', '), 'sm mut')}</tr>`).join('');
-  else h = th(['Name', '!Date', '!Shift', ...(B ? ['!Out – back', 'Break', '!Source'] : [k === 'late' ? 'Cut-off' : 'Should stay till', k === 'late' ? 'Came at' : 'Left at', k === 'late' ? 'Late by' : 'Early by'])]) + '<tbody>' + row.map(e => `<tr><td>${nm(e.p, e.d)}</td>${td('Date', A.DOW[A.dow(r.month, e.d)] + ' ' + e.d, '')}${td('Shift', esc(e.x.shift || e.p.shift), 'sm mut')}${B ? td('Out – back', esc(e.b), '') + td('Break', e.full ? `<span class="k ${e.over ? 'late' : 'P'}">${dur(e.m)}</span>` : '–') + td('Source', e.x.brk.src, 'sm mut') : td(k === 'late' ? 'Cut-off' : 'Should stay till', esc(e.a)) + td(k === 'late' ? 'Came at' : 'Left at', esc(e.b)) + td(k === 'late' ? 'Late by' : 'Early by', '<b>' + dur(e.m) + '</b>')}</tr>`).join('');
+  if (S.rb === 'p') h = th('rp', [['name', 'Name'], ['n', B ? 'Days' : k === 'late' ? 'Times late' : 'Times early', 'n', -1], ['m', 'Total time', 'n', -1], ['avg', 'Average', 'n', -1], ['max', 'Longest', 'n', -1], ...(B ? [['over', 'Days over ' + lim + ' min', 'n', -1]] : []), ['last', 'Dates', '', -1, 'Most recent first']], PD) + '<tbody>' + row.map(o => `<tr><td>${nm(o.p)}</td>${td(B ? 'Days' : 'Times', '<b>' + o.n + '</b>')}${td('Total', dur(o.m))}${td('Average', dur(Math.round(o.m / o.n)))}${td('Longest', dur(o.max))}${B ? td('Days over', o.over) : ''}${td('Dates', [...o.days].sort((a, b) => a - b).join(', '), 'sm mut')}</tr>`).join('');
+  else h = th('rd', [['name', 'Name'], ['d', 'Date', '', -1], ['shift', 'Shift'], ...(B ? [['b', 'Out – back'], ['m', 'Break', 'n', -1], ['src', 'Source']] : [['a', k === 'late' ? 'Cut-off' : 'Should stay till', 'n'], ['b', k === 'late' ? 'Came at' : 'Left at', 'n', k === 'late' ? -1 : 1], ['m', k === 'late' ? 'Late by' : 'Early by', 'n', -1]])], ED) + '<tbody>' + row.map(e => `<tr><td>${nm(e.p, e.d)}</td>${td('Date', A.DOW[A.dow(r.month, e.d)] + ' ' + e.d, '')}${td('Shift', esc(e.x.shift || e.p.shift), 'sm mut')}${B ? td('Out – back', esc(e.b), '') + td('Break', e.full ? `<span class="k ${e.over ? 'late' : 'P'}">${dur(e.m)}</span>` : '–') + td('Source', e.x.brk.src, 'sm mut') : td(k === 'late' ? 'Cut-off' : 'Should stay till', esc(e.a)) + td(k === 'late' ? 'Came at' : 'Left at', esc(e.b)) + td(k === 'late' ? 'Late by' : 'Early by', '<b>' + dur(e.m) + '</b>')}</tr>`).join('');
   $('rtbl').innerHTML = L.length ? `<table class="stack">${h}</tbody></table>${L.length > cap ? `<button id="rmore" style="margin-top:12px">Show all ${L.length}</button>` : ''}` : `<p class="mut">${B ? 'No complete break in these dates.' + (E.length ? ' Day by day lists ' + E.length + ' days with a mid-day punch.' : '') : 'Nothing in these dates.'}</p>`;
 }
 function drawRec() {
@@ -378,7 +397,7 @@ const offText = p => p.off == null ? 'Off not fixed' : 'Off ' + A.DOW[p.off] + (
 function drawStaff() {
   const v = p => S.sort === 'name' ? p.name.toLowerCase() : p.t[S.sort] ?? -1;
   const l = shown().sort((a, b) => (v(a) > v(b) ? 1 : v(a) < v(b) ? -1 : 0) * S.dir || a.name.localeCompare(b.name));
-  $('stbl').innerHTML = `<div class="row" style="margin-bottom:8px">${canEdit() ? `<button id="selall">Select all ${l.length}</button>` : ''}<label>Sort by<select id="srt">${COL.map(c => `<option value="${c[0]}" ${S.sort === c[0] ? 'selected' : ''}>${c[1]}</option>`).join('')}</select></label></div><table class="stack"><thead><tr><th></th>${COL.map(c => `<th class="${c[0] === 'name' ? '' : 'n'}"><button data-sort="${c[0]}" ${S.sort === c[0] ? 'data-on' : ''}>${c[1]}${S.sort === c[0] ? (S.dir > 0 ? ' ↑' : ' ↓') : ''}</button></th>`).join('')}</tr></thead><tbody>${l.map(p => `<tr><td>${canEdit() ? `<input type="checkbox" data-c="${esc(p.id)}" aria-label="Select ${esc(p.name)}" ${S.sel.has(p.id) ? 'checked' : ''}>` : ''}</td><td><button class="lk" data-o="${esc(p.id)}">${esc(p.name)}</button><br><span class="sm mut">${esc([p.id, p.prof.team, p.shift, offText(p)].filter(Boolean).join(' · '))}</span></td>${COL.slice(1).map(c => `<td class="n" data-h="${c[1]}">${c[0] === 'avg' ? h1(p.t.avg) : p.t[c[0]]}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  $('stbl').innerHTML = `<div class="row" style="margin-bottom:8px">${canEdit() ? `<button id="selall">Select all ${l.length}</button>` : ''}</div><table class="stack"><thead><tr><th></th>${COL.map(c => `<th class="${c[0] === 'name' ? '' : 'n'}"><button data-sort="${c[0]}" ${S.sort === c[0] ? 'data-on' : ''}>${c[1]}${S.sort === c[0] ? (S.dir > 0 ? ' ↑' : ' ↓') : ''}</button></th>`).join('')}</tr></thead><tbody>${l.map(p => `<tr><td>${canEdit() ? `<input type="checkbox" data-c="${esc(p.id)}" aria-label="Select ${esc(p.name)}" ${S.sel.has(p.id) ? 'checked' : ''}>` : ''}</td><td><button class="lk" data-o="${esc(p.id)}">${esc(p.name)}</button><br><span class="sm mut">${esc([p.id, p.prof.team, p.shift, offText(p)].filter(Boolean).join(' · '))}</span></td>${COL.slice(1).map(c => `<td class="n" data-h="${c[1]}">${c[0] === 'avg' ? h1(p.t.avg) : p.t[c[0]]}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
   drawStaff.list = l; bulk();
 }
 function bulk() { $('bulk').hidden = !S.sel.size || !canEdit(); $('bc').textContent = S.sel.size + ' selected'; }
@@ -386,19 +405,19 @@ const offOpts = (cur, first) => `<option value="">${first}</option>` + WD.map((w
 
 // ---------- to check ----------
 function drawCheck() {
-  const r = rep(), P = S.people, end = r.live ? r.through - 1 : r.through, it = (p, t, d) => `<li><button class="lk" data-o="${esc(p.id)}" ${d ? `data-d="${d}"` : ''}>${esc(p.name)}</button> <span class="mut sm">${esc(p.id)}</span><br><span class="sm">${esc(t)}</span></li>`;
+  const r = rep(), P = S.people, end = r.live ? r.through - 1 : r.through, it = (p, t, v, d) => ({ p, t, v, d });
   const gone = P.filter(p => { if (p.prof.left) return false; let n = 0; for (let d = r.through; d > p.last; d--) if (p.days[d].code === 'A') n++; return n >= 3; });
   const fresh = P.filter(p => !p.prof.joined && p.first >= 6);
   const off = P.map(p => { const c = rules().shifts[p.shift]; const i = p.days.filter(x => x?.in && x.shift === p.shift && A.min(x.in) < 1020).map(x => A.min(x.in)); return { p, m: A.median(i), n: i.length, c }; }).filter(o => o.c?.late && o.n >= 5 && o.m >= A.min(o.c.late) + 25);
   const abs = P.filter(p => p.off == null && p.t.A >= 5 && !gone.includes(p) && !fresh.includes(p)).sort((a, b) => b.t.A - a.t.A);
   const G = [
-    ['Punch missing or out of order', 'The day has one punch only, or the in time is after the out time.', P.flatMap(p => p.days.filter(x => x?.issue).map(x => it(p, `${x.d} ${mName(r.month)}: ` + (x.issue === 'one' ? `only punch at ${x.in}` : `in ${x.in}, out ${x.out}`), x.d)))],
-    ['No punch for 3 working days or more', 'Set a leaving date if the person has left, or mark the days as leave.', gone.map(p => it(p, `Last punch ${p.last} ${mName(r.month)}`))],
-    ['First punch came late in the month', 'New joiner or back from leave. Set the joining date so earlier days are not shown as no punch.', fresh.map(p => it(p, `First punch ${p.first} ${mName(r.month)}`))],
-    ['Shift tag does not match arrival', 'Their usual arrival is at least 25 minutes past the cut-off for the shift tagged in PagarBook. Correct the shift there if the tag is wrong.', off.map(o => it(o.p, `${o.p.shift}, usually in at ${A.hm(o.m)}`))],
-    ['5 or more days with no punch and no clear weekly off', 'Some of these days are likely weekly offs. Set the off day, or mark the days one by one.', abs.map(p => it(p, `${p.t.A} days with no punch up to ${r.through} ${A.MON[+r.month.slice(5) - 1]}`))],
+    ['Punch missing or out of order', 'The day has one punch only, or the in time is after the out time.', P.flatMap(p => p.days.filter(x => x?.issue).map(x => it(p, `${x.d} ${mName(r.month)}: ` + (x.issue === 'one' ? `only punch at ${x.in}` : `in ${x.in}, out ${x.out}`), x.d, x.d))), 'Date'],
+    ['No punch for 3 working days or more', 'Set a leaving date if the person has left, or mark the days as leave.', gone.map(p => it(p, `Last punch ${p.last} ${mName(r.month)}`, p.last)), 'Last punch'],
+    ['First punch came late in the month', 'New joiner or back from leave. Set the joining date so earlier days are not shown as no punch.', fresh.map(p => it(p, `First punch ${p.first} ${mName(r.month)}`, p.first)), 'First punch'],
+    ['Shift tag does not match arrival', 'Their usual arrival is at least 25 minutes past the cut-off for the shift tagged in PagarBook. Correct the shift there if the tag is wrong.', off.map(o => it(o.p, `${o.p.shift}, usually in at ${A.hm(o.m)}`, o.m)), 'Usual arrival'],
+    ['5 or more days with no punch and no clear weekly off', 'Some of these days are likely weekly offs. Set the off day, or mark the days one by one.', abs.map(p => it(p, `${p.t.A} days with no punch up to ${r.through} ${A.MON[+r.month.slice(5) - 1]}`, p.t.A)), 'Days with no punch'],
   ];
-  $('clist').innerHTML = G.map(g => `<div class="ck"><h3><span>${g[0]}</span><span>${g[2].length}</span></h3><p class="sm mut">${g[1]}</p>${g[2].length ? `<ul>${g[2].join('')}</ul>` : '<p style="margin-top:10px">Nothing here.</p>'}</div>`).join('');
+  $('clist').innerHTML = G.map((g, i) => `<div class="ck"><h3><span>${g[0]}</span><span>${g[2].length}</span></h3><p class="sm mut">${g[1]}</p>${g[2].length ? `<table class="stack" style="margin-top:10px"><thead><tr>${hd('ck' + i, [['name', 'Name'], ['id', 'Staff ID'], ['v', g[3], '', i === 4 ? -1 : 1]], ['name', 1])}</tr></thead><tbody>${so('ck' + i, g[2], (o, k) => k === 'name' ? o.p.name : k === 'id' ? o.p.id : o.v, ['name', 1]).map(({ p, t, d }) => `<tr><td style="width:38%"><button class="lk" data-o="${esc(p.id)}" ${d ? `data-d="${d}"` : ''}>${esc(p.name)}</button></td><td class="mut sm" style="width:16%">${esc(p.id)}</td><td class="sm">${esc(t)}</td></tr>`).join('')}</tbody></table>` : '<p style="margin-top:10px">Nothing here.</p>'}</div>`).join('');
 }
 
 // ---------- setup ----------
@@ -408,8 +427,8 @@ function drawSetup() {
   $('reps').insertAdjacentHTML('beforeend', totals().map(t => `<div class="row" style="justify-content:space-between;align-items:center;padding:8px 10px 8px 0;border-bottom:1px solid var(--line)"><span><b>${mName(t.month)} totals</b><br><span class="sm mut">From PDF, ${t.rows.length} staff</span></span><button data-rs="${esc(t.month)}">Remove</button></div>`).join(''));
   $('teamb').hidden = S.role !== 'owner'; if (S.role === 'owner') drawTeam();
   if ($('rules').contains(document.activeElement)) return;
-  drawSetup.names = names;
-  $('rules').innerHTML = `<table><thead><tr><th>Shift</th><th>Late after</th><th>Early if out before</th></tr></thead><tbody>${names.map((n, i) => `<tr><td>${esc(n)}</td><td><input type="time" id="r-l${i}" aria-label="${esc(n)} late after" value="${esc(R.shifts[n]?.late || '')}"></td><td><input type="time" id="r-e${i}" aria-label="${esc(n)} early before" value="${esc(R.shifts[n]?.early || '')}"></td></tr>`).join('')}</tbody></table><div class="row" style="margin-top:16px"><label>Short day if under (hours)<input type="number" id="r-half" min="1" max="12" step="0.5" value="${R.half}"></label><label>Break allowed (minutes)<input type="number" id="r-brk" min="0" max="240" step="5" value="${R.brk}"></label><button class="main">Save cut-offs</button></div>`;
+  delete SO.rules; drawSetup.names = names;
+  $('rules').innerHTML = `<table id="rt-shift"><thead><tr>${hd('rules', [['0', 'Shift'], ['1', 'Late after'], ['2', 'Early if out before']], ['', 1])}</tr></thead><tbody>${names.map((n, i) => `<tr><td>${esc(n)}</td><td><input type="time" id="r-l${i}" aria-label="${esc(n)} late after" value="${esc(R.shifts[n]?.late || '')}"></td><td><input type="time" id="r-e${i}" aria-label="${esc(n)} early before" value="${esc(R.shifts[n]?.early || '')}"></td></tr>`).join('')}</tbody></table><div class="row" style="margin-top:16px"><label>Short day if under (hours)<input type="number" id="r-half" min="1" max="12" step="0.5" value="${R.half}"></label><label>Break allowed (minutes)<input type="number" id="r-brk" min="0" max="240" step="5" value="${R.brk}"></label><button class="main">Save cut-offs</button></div>`;
 }
 const lib = () => lib.p ??= new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'; s.onload = ok; s.onerror = () => { lib.p = null; no(new Error('The Excel reader did not load. Check the connection and try again.')); }; document.head.append(s); });
 async function readXls(file) {
@@ -551,7 +570,7 @@ document.addEventListener('click', async e => {
     const r = S.reports[D.rm]; if (await put(() => S.db.doc('reports/' + D.rm).delete(), mName(D.rm) + ' removed. Corrections and staff details are kept.')) S.db.save(Array.from({ length: r.parts }, (_, i) => ({ k: `punches/${r.month}-${r.rev}-${i}`, v: null }))).catch(() => {});
   }
 });
-document.addEventListener('change', e => { const c = e.target.dataset.c; if (c) { e.target.checked ? S.sel.add(c) : S.sel.delete(c); bulk(); } if (e.target.id === 'srt') { S.sort = e.target.value; S.dir = S.sort === 'name' ? 1 : -1; drawStaff(); } });
+document.addEventListener('change', e => { const c = e.target.dataset.c; if (c) { e.target.checked ? S.sel.add(c) : S.sel.delete(c); bulk(); } });
 document.addEventListener('submit', async e => {
   e.preventDefault(); if (!S.db || ['lf', 'pwf', 'tpf'].includes(e.target.id)) return;
   const b = e.target.querySelector('.main'); b.disabled = true;
@@ -641,6 +660,12 @@ $('pwf').addEventListener('submit', async e => {
   catch (x) { m.textContent = pinErr(x); }
   b.disabled = false;
 });
+
+function sortRules() {
+  const [c, d] = SO.rules, T = $('rt-shift'), v = tr => { const e = tr.cells[+c]; return e.querySelector('input')?.value ?? e.textContent; };
+  so('rules', [...T.tBodies[0].rows], tr => v(tr), ['0', 1]).forEach(tr => T.tBodies[0].append(tr));
+  T.tHead.rows[0].innerHTML = hd('rules', [['0', 'Shift'], ['1', 'Late after'], ['2', 'Early if out before']], ['0', 1]);
+}
 
 // ---------- people who can use the app ----------
 const RN = { manager: 'Manager', viewer: 'View only', gate: 'Door' };
