@@ -119,7 +119,7 @@ nav a{flex:none;padding:11px 14px;color:inherit;text-decoration:none;font-weight
 <style>.su{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px}@media(max-width:800px){.su{grid-template-columns:minmax(0,1fr)}}.drop{border:2px dashed var(--ink);padding:22px;display:grid;gap:10px;margin:14px 0;background:var(--con)}.drop.on{background:var(--y);color:var(--yi)}#rules td{padding-right:10px}#rules input{width:100%}</style>
 <div class="su"><div>
 <h2>Update from PagarBook</h2><p style="margin-top:8px">Excel: the Multi Punch Report, with every in and out time. It fills the daily, late, early and break reports.</p><p style="margin-top:8px">PDF: the Attendance Report, with month totals for each person. It fills Reports, Month totals.</p><p style="margin-top:8px">The same month is replaced with the newer file. Corrections, breaks and weekly offs stay.</p>
-<label class="drop" id="drop"><span>Choose the Excel or PDF file, or drop it here</span><input type="file" id="file" accept=".xlsx,.xls,.csv,.pdf,application/pdf"></label>
+<label class="drop" id="drop"><span>Choose one or more Excel or PDF files, or drop them here</span><input type="file" id="file" multiple accept=".xlsx,.xls,.csv,.pdf,application/pdf"></label>
 <div id="prevw"></div>
 <h3 style="margin-top:28px">Reports loaded</h3><div id="reps"></div>
 </div><div>
@@ -152,6 +152,7 @@ const WD = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturda
 const S = { db: null, dl: null, reports: {}, prof: {}, fixes: {}, rules: null, month: null, day: null, parts: {}, people: [], view: 'day',
   seg: 'all', q: '', shift: '', series: '', team: '', sort: 'name', dir: 1, sel: new Set(), open: null, openDay: null, imp: null, brk: {}, rk: 'late', rb: 'p', from: null, to: null, rq: '', more: false };
 const rep = () => S.reports[S.month];
+const allMonths = () => [...new Set([...Object.keys(S.reports), ...totals().map(t => t.month)])].sort().reverse();
 const rules = () => ({ ...A.DEFAULT_RULES, ...S.rules, shifts: { ...A.DEFAULT_RULES.shifts, ...(S.rules?.shifts || {}) } });
 const mName = m => A.MON[+m.slice(5) - 1] + ' ' + m.slice(0, 4);
 const say = (t, stay) => { const m = $('msg'); m.hidden = !t; m.firstElementChild.textContent = t || ''; clearTimeout(say.t); if (t && !stay) say.t = setTimeout(() => m.hidden = true, 6000); };
@@ -168,6 +169,7 @@ const seg = id => id.replace(/[^A-Za-z0-9_\-.~:@+]/g, '_');
 function compute() {
   const r = rep(), rows = r && S.parts[r.month + '-' + r.rev];
   if (!rows) { S.people = []; return; }
+  S.roster = rows.map(x => ({ i: x.i, n: x.n }));
   const R = rules(), by = {};
   for (const f of Object.values(S.fixes)) if (f.month === r.month) (by[f.id] ??= {})[f.day] = f;
   S.people = rows.map(x => A.person(x, r, R, S.prof[x.i], by[x.i])).sort((a, b) => a.name.localeCompare(b.name));
@@ -299,23 +301,13 @@ $('rsum').addEventListener('click', async e => {
 });
 // reading the PDF
 const pdfLib = () => pdfLib.p ??= new Promise((ok, no) => { const s = document.createElement('script'), B = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/'; s.src = B + 'pdf.min.js'; s.onload = () => { pdfjsLib.GlobalWorkerOptions.workerSrc = B + 'pdf.worker.min.js'; ok(); }; s.onerror = () => { pdfLib.p = null; no(new Error('The PDF reader did not load. Check the connection and try again.')); }; document.head.append(s); });
-async function pickPdf(file) {
-  const box = $('prevw'); box.innerHTML = '<p>Reading the PDF…</p>';
-  try {
-    await pdfLib(); let d; try { d = await pdfjsLib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise; } catch (e) { throw new Error(e?.name === 'PasswordException' ? 'This PDF has a password. Remove it and try again.' : 'This PDF could not be opened.'); }
-    const pages = []; for (let n = 1; n <= d.numPages; n++) { const t = await (await d.getPage(n)).getTextContent(); pages.push(t.items.map(i => ({ s: i.str, x: i.transform[4], y: i.transform[5], w: i.width, h: Math.abs(i.transform[3]) }))); if (n % 5 === 0) box.innerHTML = `<p>Reading page ${n} of ${d.numPages}…</p>`; }
-    const R = PdfReport.parsePdf(pages); PdfReport.matchNames(R.rows, S.people.map(p => ({ i: p.id, n: p.name })));
-    const un = R.rows.filter(r => !r.i), fill = R.rows.filter(r => r.i && !(S.prof[r.i]?.team)), old = raw['settings/pdf-' + R.month]; S.imp = { pdf: R, fill };
-    box.innerHTML = `<h3>${mName(R.month)} totals</h3><p>${R.rows.length} staff in ${R.teams.length} departments, ${esc(R.period)}. This PDF has no in and out times, so it does not change the daily, late, early or break reports.${old ? ' It replaces the totals already saved for this month.' : ''}</p>${R.bad.length ? `<p style="margin-top:8px"><b>Could not read clearly, so please check: ${esc(R.bad.join('; '))}</b></p>` : '<p style="margin-top:8px">The number of staff read matches the PDF for every department.</p>'}${un.length ? `<p style="margin-top:8px">Not matched to one staff ID: ${esc(un.map(r => r.n).join(', '))}. Their totals are still saved.</p>` : ''}${fill.length ? `<label style="display:flex;gap:10px;align-items:start;margin-top:12px"><input type="checkbox" id="pfill" class="cb" checked style="flex:none"><span>Also set the department as team for ${fill.length} staff who have no team yet</span></label>` : ''}<div class="row" style="margin-top:12px"><button class="main" id="psave">Save these totals</button><button id="ino">Cancel</button></div>`;
-  } catch (e) { S.imp = null; box.innerHTML = `<p><b>${esc(e.message || 'This PDF could not be read.')}</b></p>`; }
-}
-async function savePdf() {
-  const { pdf: R, fill } = S.imp, b = $('psave'), teams = $('pfill')?.checked; b.disabled = true; b.textContent = 'Saving…';
-  const ops = [{ k: 'settings/pdf-' + R.month, v: { month: R.month, period: R.period, teams: R.teams, rows: R.rows, at: Date.now() } }];
-  if (teams) for (const r of fill) ops.push({ k: 'staff/' + seg(r.i), v: { ...(S.prof[r.i] || {}), team: r.t, id: r.i, at: Date.now() } });
-  if (await put(() => S.db.save(ops), mName(R.month) + ' totals saved.')) { S.imp = null; $('prevw').innerHTML = ''; $('file').value = ''; Q.m = R.month; Q.q = Q.t = ''; S.rk = 'sum'; location.hash = 'reports'; } else { b.disabled = false; b.textContent = 'Save these totals'; }
+async function readPdf(file) {
+  await pdfLib(); let d; try { d = await pdfjsLib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise; } catch (e) { throw new Error(e?.name === 'PasswordException' ? 'This PDF has a password. Remove it and try again.' : 'This PDF could not be opened.'); }
+  const pages = []; for (let n = 1; n <= d.numPages; n++) { const t = await (await d.getPage(n)).getTextContent(); pages.push(t.items.map(i => ({ s: i.str, x: i.transform[4], y: i.transform[5], w: i.width, h: Math.abs(i.transform[3]) }))); }
+  d.destroy(); const R = PdfReport.parsePdf(pages); PdfReport.matchNames(R.rows, S.roster || []); return R;
 }
 function drawReports() {
+  if (!rep() && S.rk !== 'sum') { S.rk = 'sum'; say(mName(S.month) + ' has month totals only. Late, early and breaks need the Excel report.'); }
   $('v-reports').classList.toggle('sum', S.rk === 'sum'); if (S.rk === 'sum') return drawSum();
   const r = rep(), k = S.rk, B = k === 'brk', lim = rules().brk, E = entries(k, shown()), P = byPerson(E, k), F = B ? E.filter(e => e.full) : E, mins = F.reduce((a, e) => a + e.m, 0);
   drawReports.d = { E, P };
@@ -420,32 +412,56 @@ function drawSetup() {
   $('rules').innerHTML = `<table><thead><tr><th>Shift</th><th>Late after</th><th>Early if out before</th></tr></thead><tbody>${names.map((n, i) => `<tr><td>${esc(n)}</td><td><input type="time" id="r-l${i}" aria-label="${esc(n)} late after" value="${esc(R.shifts[n]?.late || '')}"></td><td><input type="time" id="r-e${i}" aria-label="${esc(n)} early before" value="${esc(R.shifts[n]?.early || '')}"></td></tr>`).join('')}</tbody></table><div class="row" style="margin-top:16px"><label>Short day if under (hours)<input type="number" id="r-half" min="1" max="12" step="0.5" value="${R.half}"></label><label>Break allowed (minutes)<input type="number" id="r-brk" min="0" max="240" step="5" value="${R.brk}"></label><button class="main">Save cut-offs</button></div>`;
 }
 const lib = () => lib.p ??= new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'; s.onload = ok; s.onerror = () => { lib.p = null; no(new Error('The Excel reader did not load. Check the connection and try again.')); }; document.head.append(s); });
-async function pick(file) {
-  if (!file) return; if (/\.pdf$/i.test(file.name) || file.type === 'application/pdf') return pickPdf(file); const box = $('prevw'); box.innerHTML = '<p>Reading the file…</p>';
-  try {
-    await lib(); const wb = XLSX.read(await file.arrayBuffer());
-    const x = A.parseReport(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: false, defval: '' }), file.name);
-    S.imp = { x, file: file.name }; previewImport();
-  } catch (e) { S.imp = null; box.innerHTML = `<p><b>${esc(e.message || 'This file could not be read.')}</b></p>`; }
+async function readXls(file) {
+  await lib(); const wb = XLSX.read(await file.arrayBuffer());
+  return A.parseReport(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: false, defval: '' }), file.name);
 }
-function previewImport() {
-  const { x } = S.imp, y = x.year || new Date().getFullYear(), m = y + '-' + pad(x.mon + 1), old = S.reports[m];
-  $('prevw').innerHTML = `<h3>${A.MON[x.mon]} ${y}</h3><p>${x.staff.length} staff, ${x.punches} punches, up to ${x.through} ${A.MON[x.mon]} ${x.upto}.${x.odd ? ` ${x.odd} cells were not times and are left out.` : ''} ${old ? `This replaces the report that goes up to ${old.through} ${A.MON[x.mon]} ${esc(old.upto)}.` : ''}</p>${old && x.through < old.through ? '<p><b>This file is older than the one already loaded.</b></p>' : ''}<div class="row" style="margin-top:10px">${x.year ? '' : `<label>Year<input id="iy" type="number" value="${y}"></label>`}<button class="main" id="isave">Save this report</button><button id="ino">Cancel</button></div>`;
+async function pick(files) {
+  if (!files.length) return; const run = pick.run = {}, J = S.imp = files.map(f => ({ f, name: f.name, st: 'wait' })); drawJobs();
+  for (const j of J) {
+    j.st = 'read'; drawJobs();
+    try { if (/\.pdf$/i.test(j.name) || j.f.type === 'application/pdf') { j.pdf = await readPdf(j.f); j.m = j.pdf.month; } else { j.x = await readXls(j.f); j.y = j.x.year || new Date().getFullYear(); j.m = j.y + '-' + pad(j.x.mon + 1); } j.st = 'ready'; }
+    catch (e) { j.st = 'bad'; j.err = e?.message || 'This file could not be read.'; }
+    if (pick.run !== run) return; j.f = null; drawJobs();
+  }
 }
-async function saveImport() {
-  const { x, file } = S.imp, y = x.year || +$('iy').value, month = y + '-' + pad(x.mon + 1), rev = Date.now().toString(36), N = 60, parts = Math.ceil(x.staff.length / N), old = S.reports[month];
-  if (!(y > 2000)) return; $('isave').disabled = true;
-  const ok = await put(async () => {
-    if (old) {
-      const key = month + '-' + old.rev; let o = S.parts[key];
-      if (!o) o = (await Promise.all(Array.from({ length: old.parts }, (_, i) => S.db.doc('punches/' + key + '-' + i).get()))).flatMap(g => g.exists ? g.data().rows : []);
-      A.keepMid(x.staff, o, old.live);
-    }
-    for (let i = 0; i < parts; i++) await S.db.save([{ k: `punches/${month}-${rev}-${i}`, v: { month, rev, rows: x.staff.slice(i * N, i * N + N) } }]);
-    await S.db.doc('reports/' + month).set({ month, days: A.daysIn(month), through: x.through, live: x.live, upto: x.upto, shifts: x.shifts, devices: x.devices, staff: x.staff.length, punches: x.punches, rev, parts, file, at: Date.now() });
-  }, 'Report saved for ' + mName(month) + '.');
-  if (!ok) { $('isave').disabled = false; return; }
-  S.imp = null; $('prevw').innerHTML = ''; $('file').value = ''; S.month = month; S.day = S.from = S.to = null;
+function jobText(j) {
+  if (j.pdf) { const R = j.pdf, un = R.rows.filter(r => !r.i); return `${mName(j.m)} month totals (PDF): ${R.rows.length} staff, ${R.teams.length} departments, ${R.period}.${raw['settings/pdf-' + j.m] && j.st !== 'saved' ? ' Replaces the totals already saved for this month.' : ''}${R.bad.length ? ' Could not read clearly, so please check: ' + R.bad.join('; ') + '.' : ''}${un.length ? ` ${un.length} not matched to a staff ID: ${un.slice(0, 6).map(r => r.n).join(', ')}${un.length > 6 ? ' and others' : ''}.` : ''}`; }
+  const x = j.x, old = S.reports[j.m], mo = A.MON[x.mon]; return `${mName(j.m)} daily punches (Excel): ${x.staff.length} staff, ${x.punches} punches, up to ${x.through} ${mo} ${x.upto}.${x.odd ? ` ${x.odd} cells were not times and are left out.` : ''}${old && j.st !== 'saved' ? ` Replaces the report that goes up to ${old.through} ${mo} ${old.upto}.${x.through < old.through ? ' This file is older than the one already loaded.' : ''}` : ''}`;
+}
+function drawJobs() {
+  const J = S.imp, box = $('prevw'); if (!J) { box.innerHTML = ''; return; }
+  const ready = J.filter(j => j.st === 'ready'), busy = J.some(j => ['wait', 'read', 'saving'].includes(j.st)), saved = J.filter(j => j.st === 'saved').length, tick = $('pfill')?.checked ?? true;
+  const fill = new Set(ready.filter(j => j.pdf).flatMap(j => j.pdf.rows.filter(r => r.i && !S.prof[r.i]?.team).map(r => r.i))).size;
+  const LB = { wait: 'Waiting', read: 'Reading…', ready: 'Not saved yet', saving: 'Saving…', saved: 'Saved', bad: 'Cannot use this file', fail: 'Not saved' };
+  box.innerHTML = J.map((j, i) => `<div style="border-top:1px solid var(--line);padding:10px 0"><span class="k ${j.st === 'saved' ? 'P' : ['ready', 'bad', 'fail'].includes(j.st) ? 'late' : ''}">${LB[j.st]}</span> <b style="overflow-wrap:anywhere">${esc(j.name)}</b><p class="sm">${esc(j.err || (j.m ? jobText(j) : ''))}</p>${j.x && !j.x.year && j.st === 'ready' ? `<label>Year of this report<input type="number" data-jy="${i}" value="${j.y}" style="max-width:120px"></label>` : ''}</div>`).join('') +
+    (ready.length && !busy ? `${fill ? `<label style="display:flex;gap:10px;align-items:start;margin:8px 0"><input type="checkbox" id="pfill" class="cb" ${tick ? 'checked' : ''} style="flex:none"><span>Also set the PDF department as team for ${fill} staff who have no team yet</span></label>` : ''}<div class="row" style="margin-top:10px"><button class="main" id="psave">${ready.length > 1 ? 'Save all ' + ready.length + ' files' : 'Save this file'}</button><button id="ino">Cancel</button></div>` : '') +
+    (!ready.length && !busy ? `<p style="margin:10px 0">${saved ? '<b>Done.</b> Choose the month at the top of the app to see it.' : ''}</p><button id="ino">Clear this list</button>` : '');
+}
+document.addEventListener('change', e => { const i = e.target.dataset?.jy; if (i != null && +e.target.value > 2000) { const j = S.imp[i]; j.y = +e.target.value; j.m = j.y + '-' + pad(j.x.mon + 1); drawJobs(); } });
+async function saveJobs() {
+  const teams = $('pfill')?.checked, J = S.imp;
+  // newest first, so the latest department is the one used as team
+  for (const j of J.filter(q => q.st === 'ready').sort((a, b) => a.m < b.m ? 1 : -1)) {
+    j.st = 'saving'; drawJobs(); const ok = await put(() => j.pdf ? savePdf(j.pdf, teams) : saveX(j)); j.st = ok ? 'saved' : 'fail'; if (!ok) j.err = 'This file was not saved. Choose it again to retry.'; if (S.imp !== J) return; drawJobs();
+  }
+  $('file').value = ''; const n = J.filter(j => j.st === 'saved').length; if (n === J.length) say(n === 1 ? 'File saved.' : n + ' files saved.');
+}
+async function savePdf(R, teams) {
+  const ops = [{ k: 'settings/pdf-' + R.month, v: { month: R.month, period: R.period, teams: R.teams, rows: R.rows, at: Date.now() } }];
+  if (teams) for (const r of R.rows) if (r.i && !S.prof[r.i]?.team) ops.push({ k: 'staff/' + seg(r.i), v: { ...(S.prof[r.i] || {}), team: r.t, id: r.i, at: Date.now() } });
+  for (let i = 0; i < ops.length; i += 350) await S.db.save(ops.slice(i, i + 350)); Q.m = R.month;
+}
+async function saveX(j) {
+  const x = j.x, month = j.m, rev = Date.now().toString(36), N = 60, parts = Math.ceil(x.staff.length / N), old = S.reports[month];
+  if (old) {
+    const key = month + '-' + old.rev; let o = S.parts[key];
+    if (!o) o = (await Promise.all(Array.from({ length: old.parts }, (_, i) => S.db.doc('punches/' + key + '-' + i).get()))).flatMap(g => g.exists ? g.data().rows : []);
+    A.keepMid(x.staff, o, old.live);
+  }
+  for (let i = 0; i < parts; i++) await S.db.save([{ k: `punches/${month}-${rev}-${i}`, v: { month, rev, rows: x.staff.slice(i * N, i * N + N) } }]);
+  await S.db.doc('reports/' + month).set({ month, days: A.daysIn(month), through: x.through, live: x.live, upto: x.upto, shifts: x.shifts, devices: x.devices, staff: x.staff.length, punches: x.punches, rev, parts, file: j.name, at: Date.now() });
+  if (S.month === month) S.day = S.from = S.to = null;
   if (old) S.db.save(Array.from({ length: old.parts }, (_, i) => ({ k: `punches/${month}-${old.rev}-${i}`, v: null }))).catch(() => {});
 }
 
@@ -484,23 +500,24 @@ async function exportX() {
 
 // ---------- draw and events ----------
 function drawView() {
-  const ready = S.people.length, v = !tok ? 'login' : S.role === 'gate' ? 'gate' : !S.booted ? 'wait' : S.view === 'setup' && canEdit() ? 'setup' : ready ? (S.view === 'setup' ? 'day' : S.view) : rep() ? 'wait' : 'none';
+  const ready = S.people.length, v = !tok ? 'login' : S.role === 'gate' ? 'gate' : !S.booted ? 'wait' : S.view === 'setup' && canEdit() ? 'setup' : ready ? (S.view === 'setup' ? 'day' : S.view) : rep() ? 'wait' : S.month && S.view === 'reports' ? 'reports' : 'none';
+  if (v === 'none') $('v-none').innerHTML = S.month ? `<h2>${mName(S.month)} has month totals only</h2><p style="margin:8px 0 14px;max-width:65ch">The PDF has no in and out times. To see days, late, early and breaks for this month, upload its Excel Multi Punch Report in Setup.</p><button class="main" id="gosum">See month totals</button>` : '<h2>No report loaded yet</h2><p style="margin-top:8px">Open Setup and choose the PagarBook report for the month.</p>';
   $('hr').hidden = !tok; $('ml').hidden = S.role === 'gate'; $('nav').hidden = !tok || !S.booted || S.role === 'gate'; document.querySelector('#tabs a[href="#setup"]').hidden = !canEdit();
   document.querySelectorAll('main section').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
   document.querySelectorAll('#tabs a').forEach(a => a.hash === '#' + S.view ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   ({ day: drawDay, 'month-grid': drawMonth, reports: drawReports, staff: drawStaff, check: drawCheck, setup: drawSetup, gate: drawRec })[v]?.();
 }
 function draw() {
-  const r = rep(), ms = Object.keys(S.reports).sort().reverse();
+  const r = rep(), ms = allMonths();
   $('month').innerHTML = ms.map(m => `<option value="${m}" ${m === S.month ? 'selected' : ''}>${mName(m)}</option>`).join('');
-  if (S.booted && tok) $('sub').textContent = S.role === 'gate' ? 'Signed in as ' + S.me : r ? `PagarBook report up to ${r.through} ${mName(r.month)}, ${r.upto}` : 'No report loaded';
+  if (S.booted && tok) $('sub').textContent = S.role === 'gate' ? 'Signed in as ' + S.me : r ? `PagarBook report up to ${r.through} ${mName(r.month)}, ${r.upto}` : S.month ? mName(S.month) + ': month totals only, from PDF' : 'No report loaded';
   syncFilters(); drawView();
 }
 function route() { const v = location.hash.slice(1); S.view = ['day', 'month-grid', 'reports', 'staff', 'check', 'setup'].includes(v) ? v : 'day'; drawView(); }
 addEventListener('hashchange', route);
 ['flt-day', 'flt-month', 'flt-reports', 'flt-staff'].forEach(i => filterBar($(i)));
 $('b-off').innerHTML = offOpts(null, 'Leave as it is');
-$('month').onchange = e => { S.month = e.target.value; S.day = S.from = S.to = null; S.sel.clear(); refresh(); };
+$('month').onchange = e => { S.month = e.target.value; S.day = S.from = S.to = null; S.sel.clear(); if (totals().some(t => t.month === S.month)) Q.m = S.month; if (!rep()) { S.rk = 'sum'; location.hash = 'reports'; } refresh(); };
 $('prev').onclick = () => { S.day--; drawDay(); }; $('next').onclick = () => { S.day++; drawDay(); };
 $('dpick').onchange = e => { if (e.target.value.slice(0, 7) === S.month) { S.day = +e.target.value.slice(8); drawDay(); } };
 $('xl').onclick = exportX;
@@ -525,8 +542,8 @@ document.addEventListener('click', async e => {
     try { await navigator.clipboard.writeText(t); say('List copied. Paste it in WhatsApp or anywhere else.'); } catch { say('Copying is blocked in this browser.'); }
   }
   else if (b.id === 'f-x') { const id = `${S.month}_${seg(S.open)}_${S.openDay}`; if (await put(() => S.db.doc('fixes/' + id).delete(), 'Correction removed.')) drawP(); }
-  else if (b.id === 'isave') saveImport();
-  else if (b.id === 'psave') savePdf();
+  else if (b.id === 'psave') saveJobs();
+  else if (b.id === 'gosum') { S.rk = 'sum'; location.hash = 'reports'; }
   else if (D.rs) { if (!D.sure) { D.sure = 1; b.textContent = 'Remove totals?'; return; } b.disabled = true; await put(() => S.db.doc('settings/pdf-' + D.rs).delete(), 'Totals removed. Teams are kept.'); }
   else if (b.id === 'ino') { S.imp = null; $('prevw').innerHTML = ''; $('file').value = ''; }
   else if (D.rm) {
@@ -556,8 +573,8 @@ document.addEventListener('submit', async e => {
   }
   b.disabled = false;
 });
-$('file').onchange = e => pick(e.target.files[0]);
-for (const t of ['dragover', 'dragleave', 'drop']) $('drop').addEventListener(t, e => { e.preventDefault(); $('drop').classList.toggle('on', t === 'dragover'); if (t === 'drop') pick(e.dataTransfer.files[0]); });
+$('file').onchange = e => pick([...e.target.files]);
+for (const t of ['dragover', 'dragleave', 'drop']) $('drop').addEventListener(t, e => { e.preventDefault(); $('drop').classList.toggle('on', t === 'dragover'); if (t === 'drop') pick([...e.dataTransfer.files]); });
 
 // ---------- sign-in and the link to the Google Sheet ----------
 const mem = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch { return null; } };
@@ -579,7 +596,7 @@ const pick_ = c => Object.entries(raw).filter(([k]) => k.startsWith(c + '/')).ma
 async function spread() {
   S.reports = Object.fromEntries(pick_('reports')); S.prof = Object.fromEntries(pick_('staff').map(([, v]) => [v.id, v])); S.fixes = Object.fromEntries(pick_('fixes'));
   S.brk = Object.fromEntries(pick_('breaks').map(([k, v]) => [k, v.b || {}])); S.rules = raw['settings/rules'] || null; S.booted = true;
-  if (!S.reports[S.month]) { S.month = Object.keys(S.reports).sort().pop() || null; S.day = S.from = S.to = null; }
+  if (!allMonths().includes(S.month)) { S.month = Object.keys(S.reports).sort().pop() || allMonths()[0] || null; S.day = S.from = S.to = null; }
   await refresh();
 }
 async function sync() {

@@ -48,6 +48,8 @@
     });
     if (!rows.length) throw new Error('No staff totals were found in this PDF.');
     for (const h of heads) if (h.n !== h.got) bad.push(h.t + ': the PDF says ' + h.n + ' staff, ' + h.got + ' were read');
+    const ab = period.match(/(\d\d) (\w{3}) - (\d\d) (\w{3})/), far = (MON.indexOf(ab[4].toLowerCase()) - MON.indexOf(ab[2].toLowerCase()) + 12) % 12;
+    if (far > 1 || (far === 1 && +ab[3] >= +ab[1])) throw new Error('This PDF covers ' + period + ', which is more than one month. Download one month at a time.');
     const [, d2, m2] = period.match(/- (\d\d) (\w{3})/), mi = MON.indexOf(m2.toLowerCase()), y = +stamp[3] - (mi > MON.indexOf(stamp[2].toLowerCase()) ? 1 : 0);
     return { month: y + '-' + String(mi + 1).padStart(2, '0'), period, rows, teams: heads.map(h => h.t), bad };
   }
